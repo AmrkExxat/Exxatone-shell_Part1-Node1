@@ -18,7 +18,7 @@ export function SiteConfigurationLayout() {
     >
       {fullWidth ? null : <SiteConfigurationNav />}
       <div
-        className={`${sc.mainCanvas} min-h-0 flex-1 overflow-y-auto ${fullWidth ? '' : sc.mainColumn}`}
+        className={`${sc.mainCanvas} min-h-0 flex-1 ${fullWidth ? '' : sc.mainColumn}`}
       >
         <Outlet />
       </div>

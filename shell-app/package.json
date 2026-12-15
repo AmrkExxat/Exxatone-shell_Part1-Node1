@@ -7,7 +7,8 @@
     "build": "vite build",
     "dev": "vite",
     "dev:1a": "SHELL_DEV_PORT=5175 vite",
-    "dev:clearance": "SHELL_DEV_PORT=5176 vite"
+    "dev:clearance": "SHELL_DEV_PORT=5176 vite",
+    "dev:profile": "SHELL_DEV_PORT=5177 vite"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
@@ -41,6 +42,15 @@
     "@radix-ui/react-toggle": "1.1.2",
     "@radix-ui/react-toggle-group": "1.1.2",
     "@radix-ui/react-tooltip": "1.1.8",
+    "@tiptap/extension-character-count": "^2.27.3",
+    "@tiptap/extension-link": "^2.11.5",
+    "@tiptap/extension-placeholder": "^2.11.5",
+    "@tiptap/extension-task-item": "^2.27.3",
+    "@tiptap/extension-task-list": "^2.27.3",
+    "@tiptap/extension-underline": "^2.27.3",
+    "@tiptap/pm": "^2.11.5",
+    "@tiptap/react": "^2.11.5",
+    "@tiptap/starter-kit": "^2.11.5",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
@@ -77,6 +87,7 @@
     "sass-embedded": "^1.105.1",
     "tailwindcss": "4.1.12",
     "typescript": "^5.8.2",
-    "vite": "6.3.5"
+    "vite": "6.3.5",
+    "wrangler": "^4.173.1"
   }
 }

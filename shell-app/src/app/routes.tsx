@@ -6,6 +6,7 @@ import {
 } from 'react-router';
 import { useEffect } from 'react';
 import { SessionProvider, useSession } from './data/SessionContext';
+import { SiteProfileDProvider } from './data/SiteProfileDContext';
 import { SiteShell } from './shells/SiteShell';
 import { SchoolShell } from './shells/SchoolShell';
 import { LauncherChrome } from './shells/LauncherChrome';
@@ -29,9 +30,12 @@ import { SchedulesListPage } from './screens/schedules/SchedulesListPage';
 import { SchedulesTabPlaceholder } from './screens/schedules/SchedulesTabPlaceholder';
 import { ScheduleDetailPage } from './screens/schedules/ScheduleDetailPage';
 import { SiteConfigurationLayout } from './screens/site-configuration/SiteConfigurationLayout';
-import { BasicDetailsPage } from './screens/site-configuration/BasicDetailsPage';
 import { SiteConfigurationSectionPlaceholder } from './screens/site-configuration/SiteConfigurationSectionPlaceholder';
 import { ScheduleClearancePage } from './screens/site-configuration/ScheduleClearancePage';
+import { BuildWithLeoPage } from './screens/site-profile-d/build/BuildWithLeoPage';
+import { ProfileDetailsPage } from './screens/site-profile-d/ProfileDetailsPage';
+import { SiteProfileDPage } from './screens/site-profile-d/SiteProfileDPage';
+import { SiteProfileDPreviewTab, SiteProfileDPublicPage } from './screens/site-profile-d/SiteProfileDPublicPage';
 import { JobsPage } from './components/JobsPage';
 import type { ProductKind } from './data/session';
 
@@ -57,7 +61,9 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 function RootLayout() {
   return (
     <SessionProvider>
-      <Outlet />
+      <SiteProfileDProvider>
+        <Outlet />
+      </SiteProfileDProvider>
     </SessionProvider>
   );
 }
@@ -98,6 +104,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/login" replace /> },
       { path: 'login', element: <LoginPage /> },
+      { path: 'profile/:siteId/d', element: <SiteProfileDPreviewTab /> },
+      { path: 'profile/:siteId/d/view', element: <SiteProfileDPublicPage /> },
 
       {
         path: 'choose-products',
@@ -176,12 +184,14 @@ export const router = createBrowserRouter([
             ],
           },
           { path: 'reports', element: <PlaceholderPage title="Reports" /> },
+          { path: 'site-profile', element: <SiteProfileDPage /> },
+          { path: 'site-profile/build', element: <BuildWithLeoPage /> },
           {
             path: 'site-configuration',
             element: <SiteConfigurationLayout />,
             children: [
-              { index: true, element: <Navigate to="site-details/basic-details" replace /> },
-              { path: 'site-details/basic-details', element: <BasicDetailsPage /> },
+              { index: true, element: <Navigate to="site-details/profile-details" replace /> },
+              { path: 'site-details/profile-details', element: <ProfileDetailsPage /> },
               {
                 path: 'site-details/designations',
                 element: <SiteConfigurationSectionPlaceholder title="Designations" />,

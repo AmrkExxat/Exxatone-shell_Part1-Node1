@@ -19,6 +19,7 @@ function activeSegment(pathname: string, siteId: string) {
   if (!pathname.startsWith(prefix)) return '';
   const segment = pathname.slice(prefix.length).replace(/\/$/, '');
   if (segment.startsWith('notification/email-templates')) return 'notification/email-templates';
+  if (segment.startsWith('site-details/profile-details')) return 'site-details/profile-details';
   return segment;
 }
 

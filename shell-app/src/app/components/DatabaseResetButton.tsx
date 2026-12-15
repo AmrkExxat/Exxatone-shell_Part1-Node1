@@ -1,17 +1,15 @@
 import { FontAwesomeIcon } from "./font-awesome-icon";
 import { Button } from "./ui/button";
 import { useState } from "react";
+import { resetSiteProfilesD } from "../data/SiteProfileDContext";
 
 export function DatabaseResetButton() {
   const [isResetting, setIsResetting] = useState(false);
 
   const handleReset = () => {
     setIsResetting(true);
-    // Simulate database reset
-    setTimeout(() => {
-      setIsResetting(false);
-      console.log("Database reset complete");
-    }, 1000);
+    resetSiteProfilesD();
+    window.location.reload();
   };
 
   return (

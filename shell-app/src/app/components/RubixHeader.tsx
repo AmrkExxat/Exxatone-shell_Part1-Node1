@@ -1,4 +1,5 @@
 import { FontAwesomeIcon } from './font-awesome-icon';
+import { DatabaseResetButton } from './DatabaseResetButton';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
@@ -213,6 +214,10 @@ export function RubixHeader({
                   </DropdownMenuRadioGroup>
                 </>
               )}
+              <DropdownMenuSeparator />
+              <div className="px-2 py-1.5">
+                <DatabaseResetButton />
+              </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="text-negative-default cursor-pointer" onClick={onSignOut}>
                 Sign Out
