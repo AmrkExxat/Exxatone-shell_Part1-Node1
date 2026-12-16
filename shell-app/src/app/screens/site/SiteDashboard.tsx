@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useOutletContext } from 'react-router';
+import { SiteProfileHomeCard } from '../site-profile-d/SiteProfileHomeCard';
 import { FontAwesomeIcon } from '../../components/font-awesome-icon';
 import {
   SchedulePieChart,
@@ -70,9 +71,12 @@ export function SiteDashboard() {
       </section>
 
       <div className="p-6 space-y-6">
-        <h1 className="text-lg font-semibold text-neutral-900 leading-7">
-          {siteDashboardCopy.greetingPrefix}, {siteName}
-        </h1>
+        <div>
+          <h1 className="text-lg font-semibold text-neutral-900 leading-7">
+            {siteDashboardCopy.greetingPrefix}, {siteName}
+          </h1>
+          {siteId ? <SiteProfileHomeCard siteId={siteId} /> : null}
+        </div>
 
         {/* KPI tiles */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

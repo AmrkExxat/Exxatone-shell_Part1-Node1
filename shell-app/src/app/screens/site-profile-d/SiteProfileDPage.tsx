@@ -1,6 +1,6 @@
 import { Eye, FileDown, Minus, Plus, Share2, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -16,18 +16,21 @@ import { useSiteProfileD } from '../../data/SiteProfileDContext';
 import { overviewText } from '../../data/prototype/siteProfile';
 import {
   clampCardLimit,
+  keepSection,
   listedCards,
   previewSummary,
+  siteProfilePending,
   toSiteProfileDraft,
   type DCoverTone,
   type DCustomCard,
   type DSection,
 } from '../../data/prototype/siteProfileD';
-import { ContactsEditor } from '../site-configuration/site-profile/ContactsEditor';
+import { ContactsDrawer } from './ContactsDrawer';
 import { CoverEditor } from '../site-configuration/site-profile/CoverEditor';
 import { ResourcesEditor } from '../site-configuration/site-profile/ResourcesEditor';
 import { profileBtnOutline, profileBtnSecondary } from '../site-configuration/site-profile/profileUi';
 import { CapabilitiesEditor } from './CapabilitiesEditor';
+import { LeoReviewBanner, useLeoReview } from './LeoReview';
 import { LocationsDrawer } from './LocationsDrawer';
 import { OpportunitiesEditor } from './OpportunitiesSection';
 import { StaffDrawer } from './StaffSection';
@@ -51,7 +54,11 @@ const ICON_BTN =
 
 export function SiteProfileDPage() {
   const { siteId = '' } = useParams<{ siteId: string }>();
+  const [searchParams] = useSearchParams();
+  const fromConfig = searchParams.get('from') === 'config';
+  const stayOnEditor = searchParams.get('edit') === '1';
   const api = useSiteProfileD();
+  const review = useLeoReview();
   const stored = api.profileFor(siteId);
   const profile = stored.draft;
   const draft = toSiteProfileDraft(profile);
@@ -87,6 +94,10 @@ export function SiteProfileDPage() {
     return () => observer.disconnect();
   }, []);
 
+  function openAddSection() {
+    setCustomDraft({ id: `card-${Date.now()}`, title: '', body: '' });
+  }
+
   function openPreview() {
     api.markPreviewed(siteId);
     window.open(`/profile/${siteId}/d`, '_blank', 'noopener');
@@ -95,12 +106,14 @@ export function SiteProfileDPage() {
   function removeCard(target: RemoveTarget) {
     setPendingRemove(null);
     if (target.kind === 'section') {
-      api.update(siteId, (current) => ({ ...current, removedSections: [...current.removedSections, target.id] }));
+      const previous = profile;
+      api.update(siteId, (current) => ({ ...keepSection(current, target.id), removedSections: [...current.removedSections, target.id] }));
       toast.success(`“${target.label}” removed`, {
         duration: 8000,
+        description: 'Re-add it anytime from + Add a section.',
         action: {
           label: 'Undo',
-          onClick: () => api.update(siteId, (current) => ({ ...current, removedSections: current.removedSections.filter((id) => id !== target.id) })),
+          onClick: () => api.update(siteId, () => previous),
         },
       });
       return;
@@ -124,6 +137,11 @@ export function SiteProfileDPage() {
     });
   }
 
+  const pending = siteProfilePending(profile);
+  if (fromConfig && !stayOnEditor && pending && !pending.started) {
+    return <Navigate to={`/site/${siteId}/site-profile/leo?leo=1&from=config`} replace />;
+  }
+
   function setCardLimit(next: number) {
     api.update(siteId, (current) => ({ ...current, cardLimit: clampCardLimit(next) }));
   }
@@ -137,7 +155,11 @@ export function SiteProfileDPage() {
             <BreadcrumbList className="text-[14px]">
               <BreadcrumbItem>
                 <BreadcrumbLink asChild className="text-[#3f51b5] hover:text-[#3544a5] hover:underline">
-                  <Link to={`/site/${siteId}`}>Home</Link>
+                  {fromConfig ? (
+                    <Link to={`/site/${siteId}/site-configuration/site-details/designations`}>Site Configuration</Link>
+                  ) : (
+                    <Link to={`/site/${siteId}`}>Home</Link>
+                  )}
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
@@ -175,6 +197,7 @@ export function SiteProfileDPage() {
           <div id="d-cover" className="sticky z-20 bg-neutral-50 pb-1 [overflow-anchor:none]" style={{ top: barHeight }}>
             <SiteProfileDHeader profile={profile} tabs={cards} active={active} editing compact={compactCover} onTab={go} onEditCover={() => setEditor('cover')} />
           </div>
+          <LeoReviewBanner profile={profile} onOpenAddSection={openAddSection} />
           {cards.length ? (
             <SiteProfileDSections
               profile={profile}
@@ -195,11 +218,16 @@ export function SiteProfileDPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <button
                 type="button"
-                onClick={() => setCustomDraft({ id: `card-${Date.now()}`, title: '', body: '' })}
+                onClick={openAddSection}
                 className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-[8px] border border-dashed border-[#3f51b5] bg-white px-4 text-[14px] font-semibold text-[#3f51b5] hover:bg-[#f5f6fc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f51b5]"
               >
                 <Plus className="size-4" aria-hidden />
-                Add a section
+                <span>Add a section</span>
+                {profile.removedSections.length > 0 ? (
+                  <span className="rounded-full bg-[#eef0fb] px-2 py-0.5 text-[11px] font-semibold text-[#3f51b5]">
+                    {profile.removedSections.length} standard hidden
+                  </span>
+                ) : null}
               </button>
               <div className="flex h-11 shrink-0 items-center gap-2 rounded-[8px] border border-[#c6c6ca] bg-white px-3">
                 <span className="text-[13px] font-medium text-[#3f3f46]">Cards on preview and share</span>
@@ -283,7 +311,7 @@ export function SiteProfileDPage() {
           open
           population={profile.population}
           onOpenChange={close}
-          onSave={(population) => api.update(siteId, (current) => ({ ...current, population }))}
+          onSave={(population) => api.update(siteId, (current) => ({ ...keepSection(current, 'population'), population }))}
         />
       ) : null}
       {editor === 'locations' ? <LocationsDrawer open siteId={siteId} onOpenChange={close} /> : null}
@@ -294,7 +322,9 @@ export function SiteProfileDPage() {
           visibility={profile.visibility.capabilities}
           showVisibility={false}
           onOpenChange={close}
-          onSave={(capabilities, visibility) => api.update(siteId, (current) => ({ ...current, capabilities, visibility: { ...current.visibility, capabilities: visibility } }))}
+          onSave={(capabilities, visibility) =>
+            api.update(siteId, (current) => ({ ...keepSection(current, 'capabilities'), capabilities, visibility: { ...current.visibility, capabilities: visibility } }))
+          }
         />
       ) : null}
       {editor === 'staff' ? (
@@ -305,7 +335,7 @@ export function SiteProfileDPage() {
           open
           items={profile.opportunities}
           onOpenChange={close}
-          onSave={(opportunities) => api.update(siteId, (current) => ({ ...current, opportunities }))}
+          onSave={(opportunities) => api.update(siteId, (current) => ({ ...keepSection(current, 'opportunities'), opportunities }))}
         />
       ) : null}
       {editor === 'placement' ? (
@@ -315,7 +345,9 @@ export function SiteProfileDPage() {
           visibility={profile.visibility.placement}
           showVisibility={false}
           onOpenChange={close}
-          onSave={(placement, visibility) => api.update(siteId, (current) => ({ ...current, placement, visibility: { ...current.visibility, placement: visibility } }))}
+          onSave={(placement, visibility) =>
+            api.update(siteId, (current) => ({ ...keepSection(current, 'placement'), placement, visibility: { ...current.visibility, placement: visibility } }))
+          }
         />
       ) : null}
       {editor === 'achievements' ? (
@@ -325,17 +357,13 @@ export function SiteProfileDPage() {
           visibility={profile.visibility.achievements}
           showVisibility={false}
           onOpenChange={close}
-          onSave={(achievements, visibility) => api.update(siteId, (current) => ({ ...current, achievements, visibility: { ...current.visibility, achievements: visibility } }))}
+          onSave={(achievements, visibility) =>
+            api.update(siteId, (current) => ({ ...keepSection(current, 'achievements'), achievements, visibility: { ...current.visibility, achievements: visibility } }))
+          }
         />
       ) : null}
       {editor === 'contacts' ? (
-        <ContactsEditor
-          open
-          draft={draft}
-          showVisibility={false}
-          onOpenChange={close}
-          onSave={(contacts, visibility) => api.update(siteId, (current) => ({ ...current, contacts, visibility: { ...current.visibility, contacts: visibility } }))}
-        />
+        <ContactsDrawer open profile={profile} onOpenChange={close} onSave={(contacts) => api.update(siteId, (current) => ({ ...current, contacts }))} />
       ) : null}
       {editor === 'resources' ? (
         <ResourcesEditor
@@ -343,7 +371,9 @@ export function SiteProfileDPage() {
           draft={draft}
           showVisibility={false}
           onOpenChange={close}
-          onSave={(resources, visibility) => api.update(siteId, (current) => ({ ...current, resources, visibility: { ...current.visibility, resources: visibility } }))}
+          onSave={(resources, visibility) =>
+            api.update(siteId, (current) => ({ ...keepSection(current, 'resources'), resources, visibility: { ...current.visibility, resources: visibility } }))
+          }
         />
       ) : null}
       {customDraft ? (
@@ -351,6 +381,12 @@ export function SiteProfileDPage() {
           key={customDraft.id}
           open
           card={customDraft}
+          existing={profile.customCards.some((item) => item.id === customDraft.id)}
+          removedSections={profile.removedSections}
+          onRestoreSection={(id, withLeo) => {
+            review.restore(id, withLeo);
+            window.setTimeout(() => go(id), 80);
+          }}
           onOpenChange={(open) => !open && setCustomDraft(null)}
           onSave={(card) => {
             if (!card.title.trim()) return 'Add a title before saving.';

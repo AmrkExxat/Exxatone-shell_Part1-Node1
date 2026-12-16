@@ -43,7 +43,11 @@ export function SiteProfileDShareDialog({
             <span className="font-semibold">{isPublic ? 'Public link' : 'Exxat member link'}</span>
             {' · '}
             {cardLine}
-            {isPublic && shown !== total ? ' Cards that are switched off or over the card limit stay hidden.' : ''}
+            {shown !== total
+              ? isPublic
+                ? ' Unkept, empty, switched-off, or over-limit cards stay hidden.'
+                : ' Unkept, empty, or over-limit cards stay hidden.'
+              : ''}
           </span>
         </p>
         <div className="flex items-center gap-2">

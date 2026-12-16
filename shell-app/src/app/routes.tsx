@@ -3,6 +3,8 @@ import {
   Navigate,
   Outlet,
   useNavigate,
+  useParams,
+  useSearchParams,
 } from 'react-router';
 import { useEffect } from 'react';
 import { SessionProvider, useSession } from './data/SessionContext';
@@ -30,9 +32,10 @@ import { SchedulesListPage } from './screens/schedules/SchedulesListPage';
 import { SchedulesTabPlaceholder } from './screens/schedules/SchedulesTabPlaceholder';
 import { ScheduleDetailPage } from './screens/schedules/ScheduleDetailPage';
 import { SiteConfigurationLayout } from './screens/site-configuration/SiteConfigurationLayout';
+import { DesignationsPage } from './screens/site-configuration/DesignationsPage';
+import { LocationGroupingPage } from './screens/site-configuration/LocationGroupingPage';
 import { SiteConfigurationSectionPlaceholder } from './screens/site-configuration/SiteConfigurationSectionPlaceholder';
 import { ScheduleClearancePage } from './screens/site-configuration/ScheduleClearancePage';
-import { BuildWithLeoPage } from './screens/site-profile-d/build/BuildWithLeoPage';
 import { ProfileDetailsPage } from './screens/site-profile-d/ProfileDetailsPage';
 import { SiteProfileDPage } from './screens/site-profile-d/SiteProfileDPage';
 import { SiteProfileDPreviewTab, SiteProfileDPublicPage } from './screens/site-profile-d/SiteProfileDPublicPage';
@@ -185,21 +188,16 @@ export const router = createBrowserRouter([
           },
           { path: 'reports', element: <PlaceholderPage title="Reports" /> },
           { path: 'site-profile', element: <SiteProfileDPage /> },
-          { path: 'site-profile/build', element: <BuildWithLeoPage /> },
+          { path: 'site-profile/leo', element: <ProfileDetailsPage /> },
+          { path: 'site-profile/build', element: <Navigate to="../site-profile/leo" replace /> },
           {
             path: 'site-configuration',
             element: <SiteConfigurationLayout />,
             children: [
-              { index: true, element: <Navigate to="site-details/profile-details" replace /> },
-              { path: 'site-details/profile-details', element: <ProfileDetailsPage /> },
-              {
-                path: 'site-details/designations',
-                element: <SiteConfigurationSectionPlaceholder title="Designations" />,
-              },
-              {
-                path: 'site-details/location-grouping',
-                element: <SiteConfigurationSectionPlaceholder title="Location Grouping" />,
-              },
+              { index: true, element: <Navigate to="site-details/designations" replace /> },
+              { path: 'site-details/profile-details', element: <ProfileDetailsRedirect /> },
+              { path: 'site-details/designations', element: <DesignationsPage /> },
+              { path: 'site-details/location-grouping', element: <LocationGroupingPage /> },
               {
                 path: 'site-details/schedule-clearance',
                 element: <ScheduleClearancePage />,
@@ -260,6 +258,16 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
+
+/** Legacy `site-details/profile-details` jumps straight to the canonical full-width Site Profile (or Leo composer when `?leo=1`). */
+function ProfileDetailsRedirect() {
+  const { siteId = '' } = useParams<{ siteId: string }>();
+  const [params] = useSearchParams();
+  if (params.get('leo') === '1') {
+    return <Navigate to={`/site/${siteId}/site-profile/leo?leo=1`} replace />;
+  }
+  return <Navigate to={`/site/${siteId}/site-profile?from=config`} replace />;
+}
 
 /** Adapt existing JobsPage (path/nav props) into the site shell outlet */
 function JobsPageAdapter() {

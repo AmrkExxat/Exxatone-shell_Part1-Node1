@@ -36,6 +36,9 @@ export interface RubixHeaderProps {
   onRoleChange?: (role: SessionRole) => void;
   siteCountMode?: SiteCountMode;
   onSiteCountModeChange?: (mode: SiteCountMode) => void;
+  /** True while the site profile still has sections to finish. */
+  siteProfilePending?: boolean;
+  onSiteProfile?: () => void;
 }
 
 /**
@@ -58,6 +61,8 @@ export function RubixHeader({
   onRoleChange,
   siteCountMode,
   onSiteCountModeChange,
+  siteProfilePending = false,
+  onSiteProfile,
 }: RubixHeaderProps) {
   return (
     <div className="bg-neutral-0 border-b border-neutral-200 shrink-0">
@@ -140,10 +145,14 @@ export function RubixHeader({
                 className="flex items-center gap-1.5 h-auto px-1.5 py-1 hover:bg-neutral-100 text-neutral-850"
               >
                 <span className="text-sm font-medium">{userDisplayName}</span>
+                {siteProfilePending ? (
+                  <span className="size-2 shrink-0 rounded-full bg-negative-default" aria-hidden />
+                ) : null}
+                {siteProfilePending ? <span className="sr-only">Site profile pending</span> : null}
                 <FontAwesomeIcon name="chevronDown" className="w-3 h-3 text-neutral-600" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="w-64">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
@@ -154,6 +163,24 @@ export function RubixHeader({
                 <FontAwesomeIcon name="settings" className="w-4 h-4 mr-2" />
                 Settings
               </DropdownMenuItem>
+              {onSiteProfile ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-xs text-neutral-700 font-normal">
+                    Site Page
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem className="cursor-pointer" onClick={onSiteProfile}>
+                    <FontAwesomeIcon name="idCard" className="w-4 h-4 mr-2" />
+                    Site Profile
+                    {siteProfilePending ? (
+                      <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-negative-default">
+                        <span className="size-1.5 rounded-full bg-negative-default" aria-hidden />
+                        Pending
+                      </span>
+                    ) : null}
+                  </DropdownMenuItem>
+                </>
+              ) : null}
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="text-xs text-neutral-700 font-normal">
                 Developer Options

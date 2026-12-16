@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import chevronDown from '../../../assets/site-configuration/chevron-down.svg';
@@ -5,6 +6,7 @@ import chevronRight from '../../../assets/site-configuration/chevron-right.svg';
 import {
   SITE_CONFIG_NAV_SECTIONS,
   siteConfigPath,
+  type SiteConfigNavLeaf,
   type SiteConfigNavSection,
 } from '../../config/siteConfiguration';
 import {
@@ -47,18 +49,22 @@ export function SiteConfigurationNav() {
     setOpenSections((prev) => ({ ...prev, ...openSectionsForRoute(current) }));
   }, [current]);
 
-  const go = (segment: string) => {
+  const go = (child: SiteConfigNavLeaf) => {
     if (!siteId) return;
-    navigate(siteConfigPath(siteId, segment));
+    if (child.externalPath) {
+      navigate(child.externalPath(siteId));
+      return;
+    }
+    navigate(siteConfigPath(siteId, child.segment));
   };
 
-  const renderLeaf = (segment: string, label: string) => {
-    const active = current === segment;
+  const renderLeaf = (child: SiteConfigNavLeaf) => {
+    const active = !child.externalPath && current === child.segment;
     return (
-      <div key={segment} className={sc.navLeafWrap}>
+      <div key={child.id} className={sc.navLeafWrap}>
         <button
           type="button"
-          onClick={() => go(segment)}
+          onClick={() => go(child)}
           className={
             active
               ? `${sc.navLeafBase} ${sc.navLeafActive}`
@@ -66,7 +72,8 @@ export function SiteConfigurationNav() {
           }
           aria-current={active ? 'page' : undefined}
         >
-          {label}
+          <span className="min-w-0 flex-1 truncate text-left">{child.label}</span>
+          {child.externalPath ? <ArrowUpRight className="ml-2 size-3.5 shrink-0 text-[#727279]" aria-hidden /> : null}
         </button>
       </div>
     );
@@ -93,7 +100,7 @@ export function SiteConfigurationNav() {
           />
         </CollapsibleTrigger>
         <CollapsibleContent className="pb-1">
-          {section.children.map((child) => renderLeaf(child.segment, child.label))}
+          {section.children.map(renderLeaf)}
         </CollapsibleContent>
       </Collapsible>
     );

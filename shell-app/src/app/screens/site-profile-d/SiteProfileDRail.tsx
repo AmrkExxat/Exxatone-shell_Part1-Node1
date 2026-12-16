@@ -8,6 +8,7 @@ import {
   completionRows,
   D_LOCKED,
   D_SECTION_LABEL,
+  sectionDone,
   type DSection,
   type SiteProfileD,
 } from '../../data/prototype/siteProfileD';
@@ -102,12 +103,21 @@ export function SiteProfileDRail({
                 </span>
                 <Switch checked disabled aria-label="Basic" className="data-[state=checked]:bg-[#c6c6ca]" />
               </div>
-              {optional.map((id) => (
-                <div key={id} className="flex items-center justify-between gap-3 border-t border-[#c6c6ca] bg-white px-3 py-3">
-                  <span className="text-[14px] font-medium text-[#101828]">{D_SECTION_LABEL[id]}</span>
-                  <Switch checked={profile.flags[id]} onCheckedChange={(on) => onFlag(id, on)} aria-label={D_SECTION_LABEL[id]} className={SWITCH} />
-                </div>
-              ))}
+              {optional.map((id) => {
+                const ready = sectionDone(profile, id);
+                return (
+                  <div key={id} className="flex items-center justify-between gap-3 border-t border-[#c6c6ca] bg-white px-3 py-3">
+                    <span className={`text-[14px] font-medium ${ready ? 'text-[#101828]' : 'text-[#5f6368]'}`}>{D_SECTION_LABEL[id]}</span>
+                    <Switch
+                      checked={ready && profile.flags[id]}
+                      disabled={!ready}
+                      onCheckedChange={(on) => onFlag(id, on)}
+                      aria-label={ready ? D_SECTION_LABEL[id] : `${D_SECTION_LABEL[id]}, unavailable until this section is added`}
+                      className={ready ? SWITCH : 'cursor-not-allowed disabled:opacity-100 data-[state=unchecked]:bg-[#d4d4d8]'}
+                    />
+                  </div>
+                );
+              })}
             </>
           ) : null}
         </div>

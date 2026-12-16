@@ -5,6 +5,8 @@ export type SiteConfigNavLeaf = {
   label: string;
   /** Path segment under `/site/:siteId/site-configuration/` */
   segment: string;
+  /** Direct destination outside the Site Configuration sidebar layout. */
+  externalPath?: (siteId: string) => string;
 };
 
 export type SiteConfigNavSection = {
@@ -18,7 +20,12 @@ export const SITE_CONFIG_NAV_SECTIONS: SiteConfigNavSection[] = [
     id: 'site-details',
     label: 'Site Details',
     children: [
-      { id: 'profile-details', label: 'Profile Details', segment: 'site-details/profile-details' },
+      {
+        id: 'site-profile',
+        label: 'Site Profile',
+        segment: 'site-details/profile-details',
+        externalPath: (siteId) => `/site/${siteId}/site-profile?from=config`,
+      },
       { id: 'designations', label: 'Designations', segment: 'site-details/designations' },
       { id: 'location-grouping', label: 'Location Grouping', segment: 'site-details/location-grouping' },
       {
@@ -70,7 +77,7 @@ export const SITE_CONFIG_NAV_SECTIONS: SiteConfigNavSection[] = [
   },
 ];
 
-export const SITE_CONFIG_DEFAULT_SEGMENT = 'site-details/profile-details';
+export const SITE_CONFIG_DEFAULT_SEGMENT = 'site-details/designations';
 
 export function siteConfigPath(siteId: string, segment: string) {
   return `/site/${siteId}/site-configuration/${segment}`;

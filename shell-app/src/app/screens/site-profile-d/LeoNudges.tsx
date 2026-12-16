@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import leoMark from '../../../assets/site-configuration/leo-union.png';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
 import { ACHIEVEMENTS_A } from '../../data/prototype/leoBuilder';
-import { SITE_LOCATIONS } from '../../data/prototype/siteLocations';
 import { overviewText } from '../../data/prototype/siteProfile';
 import { D_SECTION_LABEL, type DSection, type SiteProfileD } from '../../data/prototype/siteProfileD';
 import { visibleStaff } from '../../data/prototype/siteStaff';
@@ -57,22 +56,7 @@ function rulesFor(profile: SiteProfileD, section: DSection): Nudge[] {
       { id: 'population-tip', text: 'Add yearly patient volume so schools can judge the pace of a placement.', actionLabel: 'Edit', action: 'edit' },
     ].filter((rule): rule is Nudge => Boolean(rule));
   }
-  if (section === 'locations') {
-    const bare = SITE_LOCATIONS.filter((location) => location.active && location.departments.length === 0).length;
-    return [
-      bare > 0
-        ? { id: 'locations-departments', text: `${bare} locations have no departments yet. Students search by department.`, actionLabel: 'Review locations', action: 'edit' }
-        : null,
-      { id: 'locations-tip', text: 'Review locations before a school asks which unit a student will join.', actionLabel: 'Review', action: 'edit' },
-    ].filter((rule): rule is Nudge => Boolean(rule));
-  }
-  if (section === 'contacts') {
-    const count = profile.contacts.filter((contact) => contact.included && contact.name.trim()).length;
-    return [
-      count < 2 ? { id: 'contacts-second', text: 'Add a second contact so schools always reach someone.', actionLabel: 'Edit', action: 'edit' } : null,
-      { id: 'contacts-tip', text: 'Add phone numbers so schools are not limited to email.', actionLabel: 'Edit', action: 'edit' },
-    ].filter((rule): rule is Nudge => Boolean(rule));
-  }
+  if (section === 'locations' || section === 'contacts') return [];
   if (section === 'capabilities') {
     const have = new Set(profile.capabilities.specialties.map((item) => item.toLowerCase()));
     const missing = specialtySuggestions().filter((item) => !have.has(item.name.toLowerCase()));

@@ -7,6 +7,8 @@ import { findSite } from '../data/session';
 import { siteNavGroups } from '../config/siteNav';
 import { Toaster } from 'sonner';
 import { ClearanceRecordsProvider } from '../data/ClearanceRecordsContext';
+import { useSiteProfileD } from '../data/SiteProfileDContext';
+import { siteProfilePending } from '../data/prototype/siteProfileD';
 
 /**
  * Site-admin shell — RubixHeader + RubixSidebar; screens render via <Outlet/>.
@@ -17,6 +19,7 @@ export function SiteShell() {
   const [showEmptyStates, setShowEmptyStates] = useState(false);
   const [emptyStateCase, setEmptyStateCase] = useState<'no-jobs' | 'has-jobs'>('has-jobs');
   const { session, setRole, setSiteCountMode, logout } = useSession();
+  const profiles = useSiteProfileD();
   const navigate = useNavigate();
   const location = useLocation();
   const { siteId } = useParams<{ siteId: string }>();
@@ -40,8 +43,14 @@ export function SiteShell() {
 
   // Normalize path for sidebar active state (strip /site/:id prefix)
   const pathForNav = location.pathname.replace(`/site/${siteId}`, '') || '/home';
-  const currentPath =
-    pathForNav === '' || pathForNav === '/' ? '/home' : pathForNav.startsWith('/') ? pathForNav : `/${pathForNav}`;
+  const fromConfig = pathForNav.startsWith('/site-profile') && new URLSearchParams(location.search).get('from') === 'config';
+  const currentPath = fromConfig
+    ? '/site-configuration'
+    : pathForNav === '' || pathForNav === '/'
+      ? '/home'
+      : pathForNav.startsWith('/')
+        ? pathForNav
+        : `/${pathForNav}`;
 
   return (
     <div className="flex flex-col h-screen w-full overflow-hidden bg-neutral-50">
@@ -65,6 +74,8 @@ export function SiteShell() {
         onRoleChange={setRole}
         siteCountMode={session.siteCountMode}
         onSiteCountModeChange={setSiteCountMode}
+        siteProfilePending={siteId ? siteProfilePending(profiles.profileFor(siteId).draft) != null : false}
+        onSiteProfile={siteId ? () => navigate(`/site/${siteId}/site-profile`) : undefined}
       />
       <div className="flex flex-1 overflow-hidden">
         <RubixSidebar

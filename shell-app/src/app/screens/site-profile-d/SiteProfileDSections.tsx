@@ -22,13 +22,18 @@ import {
   X,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import leoMark from '../../../assets/site-configuration/leo-union.png';
 import { SITE_LOCATIONS } from '../../data/prototype/siteLocations';
 import { overviewText } from '../../data/prototype/siteProfile';
 import {
   D_ACHIEVEMENT_GROUPS,
+  D_FILLABLE,
   D_REQUIRED,
+  D_SECTIONS,
+  D_SYSTEM,
   D_SECTION_LABEL,
   includedDContacts,
+  sectionFilled,
   toSiteProfileDraft,
   type DAchievementGroup,
   type DCustomCard,
@@ -42,6 +47,8 @@ import { profileField } from '../site-configuration/site-profile/profileUi';
 import { overviewRichClass, sanitizeOverviewHtml } from '../site-configuration/site-profile/overviewHtml';
 import { LeoWriter } from './LeoAssist';
 import { LeoNudge } from './LeoNudges';
+import { EmptySection, LeoPendingStrip, SECTION_HINT } from './LeoReview';
+import { SystemSourceStrip } from './SystemSourceStrip';
 import { LocationsBlock } from './LocationsMap';
 import { OpportunitiesBlock } from './OpportunitiesSection';
 import { StaffBlock } from './StaffSection';
@@ -95,18 +102,33 @@ export function SiteProfileDSections({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      {sections.map((id) => (
-        <SectionCard
-          key={id}
-          id={id}
-          onEdit={editing ? () => onEdit(id) : undefined}
-          onRemove={editing && onRemove ? () => onRemove({ kind: 'section', id, label: D_SECTION_LABEL[id] }) : undefined}
-          removable={!D_REQUIRED.includes(id)}
-          nudge={nudges ? <LeoNudge profile={profile} section={id} onEdit={() => onEdit(id)} /> : null}
-        >
-          <SectionBody id={id} profile={profile} editing={editing} onEdit={() => onEdit(id)} animatePins={animatePins} />
-        </SectionCard>
-      ))}
+      {sections.map((id) => {
+        const pending = editing && profile.leoPending.includes(id);
+        const empty = editing && !pending && D_FILLABLE.includes(id) && !sectionFilled(profile, id);
+        const strip = pending ? (
+          <LeoPendingStrip profile={profile} section={id} />
+        ) : editing && D_SYSTEM.includes(id) ? (
+          <SystemSourceStrip section={id} />
+        ) : nudges && !empty ? (
+          <LeoNudge profile={profile} section={id} onEdit={() => onEdit(id)} />
+        ) : null;
+        return (
+          <SectionCard
+            key={id}
+            id={id}
+            onEdit={editing ? () => onEdit(id) : undefined}
+            onRemove={editing && onRemove ? () => onRemove({ kind: 'section', id, label: D_SECTION_LABEL[id] }) : undefined}
+            removable={!D_REQUIRED.includes(id)}
+            nudge={strip}
+          >
+            {empty ? (
+              <EmptySection section={id} onAdd={() => onEdit(id)} />
+            ) : (
+              <SectionBody id={id} profile={profile} editing={editing} onEdit={() => onEdit(id)} animatePins={animatePins} />
+            )}
+          </SectionCard>
+        );
+      })}
       {customCards.map((card) => (
         <section key={card.id} id={`d-section-${card.id}`} aria-labelledby={`d-title-${card.id}`} className="scroll-mt-80 rounded-[24px] border border-[#c6c6ca] bg-white px-6 pb-6 pt-3">
           <div className="flex min-h-11 items-center justify-between gap-4">
@@ -517,11 +539,17 @@ function ResourcesBody({ profile }: { profile: SiteProfileD }) {
 export function CustomCardEditor({
   open,
   card,
+  existing = false,
+  removedSections = [],
+  onRestoreSection,
   onOpenChange,
   onSave,
 }: {
   open: boolean;
   card: DCustomCard;
+  existing?: boolean;
+  removedSections?: DSection[];
+  onRestoreSection?: (id: DSection, withLeo: boolean) => void;
   onOpenChange: (open: boolean) => void;
   onSave: (card: DCustomCard) => string | null;
 }) {
@@ -529,12 +557,18 @@ export function CustomCardEditor({
   const [title, setTitle] = useState(card.title);
   const [body, setBody] = useState(initialBody);
   const [error, setError] = useState('');
+  const restorable = existing ? [] : D_SECTIONS.filter((id) => removedSections.includes(id));
+
   return (
     <EditorSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={card.title ? 'Edit card' : 'Add a card'}
-      description="Shown after the built-in cards. Preview and share include it when the card limit allows."
+      title={existing ? 'Edit section' : 'Add a section'}
+      description={
+        restorable.length
+          ? 'Bring back a standard section you removed earlier, or add a custom card of your own.'
+          : 'Shown after the built-in cards. Preview and share include it when the card limit allows.'
+      }
       isDirty={title !== card.title || body !== initialBody}
       onSave={() => {
         const details = overviewText(body) ? sanitizeOverviewHtml(body) : '';
@@ -546,7 +580,51 @@ export function CustomCardEditor({
         onOpenChange(false);
       }}
     >
+      {restorable.length > 0 && onRestoreSection ? (
+        <div className={`${drawerSection} mb-4`}>
+          <p className="text-[14px] font-semibold text-[#212121]">Standard sections</p>
+          <p className="mt-1 text-[12px] leading-4 text-[#727279]">Removed from this profile. Bring one back in its standard spot.</p>
+          <ul className="mt-3 flex flex-col gap-2.5" aria-label="Removed standard sections">
+            {restorable.map((id) => (
+              <li key={id} className="rounded-[12px] border border-[#e4e1e6] bg-white p-3">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 text-[#3f3f46] [&>svg]:size-5">{ICON[id]}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-semibold leading-5 text-[#101828]">{D_SECTION_LABEL[id]}</p>
+                    {SECTION_HINT[id] ? <p className="mt-0.5 text-[12px] leading-4 text-[#727279]">{SECTION_HINT[id]}</p> : null}
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onRestoreSection(id, true);
+                          onOpenChange(false);
+                        }}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#f0c8dc] bg-[#fdf2f8] px-3 text-[12px] font-semibold text-[#b0186a] hover:bg-[#fbe6f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]"
+                      >
+                        <img src={leoMark} alt="" className="size-3.5" aria-hidden />
+                        Draft with Leo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onRestoreSection(id, false);
+                          onOpenChange(false);
+                        }}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#c6c6ca] bg-white px-3 text-[12px] font-medium text-[#3f3f46] hover:bg-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f51b5]"
+                      >
+                        <Plus className="size-3.5" aria-hidden />
+                        Add empty
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div className={drawerSection}>
+        {restorable.length > 0 ? <p className="mb-3 text-[14px] font-semibold text-[#212121]">Create a custom section</p> : null}
         <label className="block text-[13px] font-semibold text-[#212121]">
           Title
           <input value={title} onChange={(event) => setTitle(event.target.value)} className={`mt-1 ${profileField}`} />

@@ -1,19 +1,19 @@
 import { Globe, Info, Users } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip';
-import type { DAudience, SiteProfileD } from '../../data/prototype/siteProfileD';
-
-type Summary = { total: number; shown: number; hiddenByVisibility: number; hiddenByLimit: number };
+import type { DAudience, DPreviewSummary, SiteProfileD } from '../../data/prototype/siteProfileD';
 
 function plural(count: number, one: string, many: string) {
   return count === 1 ? one : many;
 }
 
 /** One short line that says who the preview is for and whether every card is visible to them. */
-export function previewCopy(audience: DAudience, publicSettingOn: boolean, summary: Summary) {
-  const { total, shown, hiddenByVisibility, hiddenByLimit } = summary;
-  const hidden = hiddenByVisibility + hiddenByLimit;
+export function previewCopy(audience: DAudience, publicSettingOn: boolean, summary: DPreviewSummary) {
+  const { total, shown, hiddenByPending, hiddenByEmpty, hiddenByVisibility, hiddenByLimit } = summary;
+  const hidden = hiddenByPending + hiddenByEmpty + hiddenByVisibility + hiddenByLimit;
   const reasons: string[] = [];
-  if (hiddenByVisibility) reasons.push(`${hiddenByVisibility} switched off in Overall public visibility`);
+  if (hiddenByPending) reasons.push(`${hiddenByPending} awaiting your review`);
+  if (hiddenByEmpty) reasons.push(`${hiddenByEmpty} not added yet`);
+  if (audience === 'public' && hiddenByVisibility) reasons.push(`${hiddenByVisibility} switched off in Overall public visibility`);
   if (hiddenByLimit) reasons.push(`${hiddenByLimit} over the card limit`);
   const all = `all ${total} ${plural(total, 'card is', 'cards are')} visible`;
   const some = `${shown} of ${total} cards visible. Hidden: ${reasons.join(', ')}.`;
@@ -40,7 +40,7 @@ export function PreviewAudienceBar({
 }: {
   profile: SiteProfileD;
   audience: DAudience;
-  summary: Summary;
+  summary: DPreviewSummary;
   onAudience: (audience: DAudience) => void;
 }) {
   const publicOn = profile.showVisibilitySettings;
@@ -73,12 +73,12 @@ export function PreviewAudienceBar({
           <TooltipContent className="z-[80] max-w-[260px] text-left text-[12px] leading-[18px] text-pretty">
             <div className="flex flex-col gap-2">
               <p>
-                <strong className="font-semibold">Exxat member:</strong> people signed in to Exxat One see every card, up to the card limit.
+                <strong className="font-semibold">Exxat member:</strong> people signed in to Exxat One see every kept card, up to the card limit.
               </p>
               <p>
-                <strong className="font-semibold">Public:</strong> anyone with the link sees only cards switched on in Overall public visibility.
+                <strong className="font-semibold">Public:</strong> anyone with the link sees kept cards switched on in Overall public visibility.
               </p>
-              <p className="opacity-90">Public needs Overall public visibility on.</p>
+              <p className="opacity-90">Drafts awaiting review and empty sections stay hidden until you keep or fill them.</p>
             </div>
           </TooltipContent>
         </Tooltip>
