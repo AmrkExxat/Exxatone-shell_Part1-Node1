@@ -29,7 +29,7 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
         initial={reduce ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="relative ml-4 mt-3 overflow-hidden rounded-2xl border border-[#e4e1e6] bg-white"
+        className="relative mt-3 overflow-hidden rounded-2xl border border-[#e4e1e6] bg-white"
       >
         <div className="flex items-start gap-3 px-4 py-3">
           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-[#e4e1e6] bg-white">
@@ -43,6 +43,9 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
             <p className="truncate text-[12px] font-medium leading-4 text-[#545454]">Site Profile</p>
             <p className="mt-0.5 truncate text-[12px] leading-4 text-[#727279]">{meta}</p>
           </div>
+          <span className="self-center">
+            <ProgressRing percent={pending.percent} size={36} />
+          </span>
           <button
             type="button"
             onClick={() => navigate(base)}
@@ -62,7 +65,7 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
       initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
-      className="relative ml-4 mt-3 overflow-hidden rounded-2xl border border-[#e4e1e6] bg-white"
+      className="relative mt-3 overflow-hidden rounded-2xl border border-[#e4e1e6] bg-white"
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-leo-brand to-leo-blob-1" aria-hidden />
       <div className="flex flex-col gap-4 py-4 pl-5 pr-5 lg:flex-row lg:items-center lg:gap-6">
