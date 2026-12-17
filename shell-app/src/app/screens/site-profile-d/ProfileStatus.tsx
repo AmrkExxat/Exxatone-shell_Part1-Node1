@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from 'react';
-import leoMark from '../../../assets/site-configuration/leo-union.png';
 
-/** Leo actions: pink fill with the Leo mark, so they read as AI rather than a normal primary. */
+export { LeoMark } from '../../components/leo/Leo';
+
+/** Leo actions use the component CTA colors, with the Leo mark, so they read as AI. */
 export const leoBtn =
-  'inline-flex h-9 items-center justify-center gap-2 rounded-[8px] bg-[#b0186a] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(176,24,106,0.25)] transition-colors hover:bg-[#95145a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-9 items-center justify-center gap-2 rounded-[8px] bg-leo-cta px-4 text-[13px] font-semibold text-leo-cta-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--leo-cta-bg)_28%,transparent)] transition-colors hover:bg-[var(--leo-cta-bg-hover)] active:bg-[var(--leo-cta-bg-active)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
-export function LeoMark({ className = 'size-4' }: { className?: string }) {
-  return <img src={leoMark} alt="" aria-hidden className={`${className} shrink-0 [filter:brightness(0)_invert(1)]`} />;
-}
+/** Circular slot for the Leo mark. The mark inside should be about two-thirds of this box. */
+export const leoBadge =
+  'grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-leo-brand to-leo-blob-1 text-leo-cta-foreground';
 
 export function LivePill({ children = 'Live' }: { children?: ReactNode }) {
   return (

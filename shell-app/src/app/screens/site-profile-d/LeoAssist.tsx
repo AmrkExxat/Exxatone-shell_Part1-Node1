@@ -1,6 +1,6 @@
 import { Check, Plus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import leoMark from '../../../assets/site-configuration/leo-union.png';
+import { LeoMark } from './ProfileStatus';
 import { prototypeSite } from '../../data/prototype/site';
 import { SITE_LOCATIONS } from '../../data/prototype/siteLocations';
 import { includedDContacts, type SiteProfileD } from '../../data/prototype/siteProfileD';
@@ -14,10 +14,10 @@ const TONES: { id: LeoTone; label: string }[] = [
 ];
 
 const PILL =
-  'inline-flex items-center gap-1.5 rounded-full border border-[#f6b6d3] bg-gradient-to-r from-[#fdeaf3] to-[#f6ecff] px-3 py-1 text-[13px] font-semibold text-[#b0186a] hover:from-[#fbdcea] hover:to-[#efdfff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]';
+  'inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--leo-brand)_32%,white)] bg-gradient-to-r from-[color-mix(in_srgb,var(--leo-brand)_8%,white)] to-[color-mix(in_srgb,var(--leo-blob-1)_16%,white)] px-3 py-1 text-[13px] font-semibold text-leo-brand hover:from-[color-mix(in_srgb,var(--leo-brand)_14%,white)] hover:to-[color-mix(in_srgb,var(--leo-blob-1)_24%,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]';
 
 function Beta() {
-  return <span className="rounded-[4px] bg-[#b0186a] px-1 text-[10px] font-bold leading-4 tracking-wide text-white">BETA</span>;
+  return <span className="rounded-[4px] bg-leo-cta px-1 text-[10px] font-bold leading-4 tracking-wide text-leo-cta-foreground">BETA</span>;
 }
 
 function listText(items: string[]) {
@@ -125,20 +125,20 @@ export function LeoWriter({ profile, text, replace }: { profile: SiteProfileD; t
   return (
     <div>
       <button type="button" className={PILL} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
-        <img src={leoMark} alt="" className="size-4" aria-hidden />
+        <LeoMark className="size-5 text-leo-brand" />
         Write with Leo
         <Beta />
       </button>
       {open ? (
-        <div className="mt-2 rounded-[12px] border border-[#f6b6d3] bg-[#fff8fb] p-3" role="region" aria-label="Write with Leo">
-          <p className="text-[12px] leading-4 text-[#6b4a5c]">Leo writes from this site's details. Nothing is saved until you click Save.</p>
+        <div className="mt-2 rounded-[12px] border border-[color-mix(in_srgb,var(--leo-brand)_28%,white)] bg-[color-mix(in_srgb,var(--leo-brand)_4%,white)] p-3" role="region" aria-label="Write with Leo">
+          <p className="text-[12px] leading-4 text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)]">Leo writes from this site's details. Nothing is saved until you click Save.</p>
           <fieldset className="mt-3">
             <legend className="text-[12px] font-semibold text-[#3f3f46]">Tone</legend>
             <div className="mt-1.5 inline-flex rounded-full border border-[#e4e1e6] bg-white p-0.5">
               {TONES.map((option) => (
                 <label
                   key={option.id}
-                  className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium ${tone === option.id ? 'bg-[#b0186a] text-white' : 'text-[#545454] hover:text-[#101828]'}`}
+                  className={`cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium ${tone === option.id ? 'bg-leo-cta text-leo-cta-foreground' : 'text-[#545454] hover:text-[#101828]'}`}
                 >
                   <input type="radio" name="leo-tone" value={option.id} checked={tone === option.id} onChange={() => setTone(option.id)} className="sr-only" />
                   {option.label}
@@ -173,7 +173,7 @@ function LeoAction({ disabled = false, onClick, children }: { disabled?: boolean
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex h-8 items-center rounded-[6px] border border-[#f6b6d3] bg-white px-3 text-[12px] font-semibold text-[#b0186a] hover:bg-[#fdeaf3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a] disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex h-8 items-center rounded-[6px] border border-[color-mix(in_srgb,var(--leo-brand)_32%,white)] bg-white px-3 text-[12px] font-semibold text-leo-brand hover:bg-[color-mix(in_srgb,var(--leo-brand)_8%,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {children}
     </button>
@@ -204,13 +204,13 @@ export function LeoSuggest({ current, onAccept }: { current: string[]; onAccept:
   return (
     <div className="mt-3 border-t border-[#f0eef1] pt-3">
       <button type="button" className={PILL} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
-        <img src={leoMark} alt="" className="size-4" aria-hidden />
+        <LeoMark className="size-5 text-leo-brand" />
         Suggest with Leo
         <Beta />
       </button>
       {open ? (
-        <div className="mt-2 rounded-[12px] border border-[#f6b6d3] bg-[#fff8fb] p-3" role="region" aria-label="Leo suggestions">
-          <p className="text-[12px] leading-4 text-[#6b4a5c]">Based on departments configured at {prototypeSite.name}.</p>
+        <div className="mt-2 rounded-[12px] border border-[color-mix(in_srgb,var(--leo-brand)_28%,white)] bg-[color-mix(in_srgb,var(--leo-brand)_4%,white)] p-3" role="region" aria-label="Leo suggestions">
+          <p className="text-[12px] leading-4 text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)]">Based on departments configured at {prototypeSite.name}.</p>
           {list.length ? (
             <ul className="mt-2 flex flex-col gap-2">
               {list.map((item) => (
@@ -225,7 +225,7 @@ export function LeoSuggest({ current, onAccept }: { current: string[]; onAccept:
                     type="button"
                     aria-label={`Add ${item.name}`}
                     onClick={() => onAccept(item.name)}
-                    className="inline-flex h-7 items-center gap-1 rounded-[6px] bg-[#b0186a] px-2 text-[12px] font-semibold text-white hover:bg-[#95145a]"
+                    className="inline-flex h-7 items-center gap-1 rounded-[6px] bg-leo-cta px-2 text-[12px] font-semibold text-leo-cta-foreground hover:bg-[var(--leo-cta-bg-hover)]"
                   >
                     <Plus className="size-3.5" aria-hidden />
                     Add

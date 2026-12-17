@@ -27,7 +27,7 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
       transition={{ duration: 0.35, ease: 'easeOut' }}
       className="relative ml-4 mt-3 overflow-hidden rounded-2xl border border-[#e4e1e6] bg-white"
     >
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#b0186a] to-[#7c3aed]" aria-hidden />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-leo-brand to-leo-blob-1" aria-hidden />
       <div className="flex flex-col gap-4 py-4 pl-5 pr-5 lg:flex-row lg:items-center lg:gap-6">
         <div className="flex min-w-0 items-center gap-3 lg:w-[300px] lg:shrink-0">
           <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#e4e1e6] bg-white">

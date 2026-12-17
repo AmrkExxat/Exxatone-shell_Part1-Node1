@@ -1,0 +1,236 @@
+/* Layout for the Leo component. Colors, blobs, and the Ask Leo wash stay in leo-tokens.css. */
+
+.leo-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--leo-background);
+  color: var(--leo-foreground);
+  font-family: var(--leo-font-ui);
+}
+
+.leo-screen--window {
+  width: var(--leo-window-width);
+  height: var(--leo-window-height);
+  border-radius: var(--leo-window-radius);
+}
+
+.leo-screen--panel {
+  width: var(--leo-panel-width);
+  min-height: 100%;
+}
+
+.leo-screen--page {
+  min-height: 100%;
+}
+
+.leo-header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 16px 5px 12px;
+  border-bottom: 1px solid var(--leo-border);
+  background: var(--leo-background);
+}
+
+.leo-header-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--leo-text);
+}
+
+.leo-pane {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.leo-screen-body {
+  position: relative;
+  z-index: 2;
+}
+
+.leo-column {
+  width: 100%;
+  max-width: var(--leo-column-max);
+  margin-inline: auto;
+}
+
+.leo-screen .leo-mark {
+  width: 72px;
+  height: 72px;
+  color: var(--leo-brand);
+  display: block;
+  margin-bottom: 16px;
+}
+
+.leo-hero {
+  font-family: var(--leo-font-hero);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 4vw + 0.5rem, 2.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--leo-hero);
+  margin: 0 0 32px;
+}
+
+.leo-hero em {
+  font-style: italic;
+  font-family: inherit;
+}
+
+@keyframes leo-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.leo-caret {
+  display: inline-block;
+  width: 0.06em;
+  margin-left: 0.05em;
+  vertical-align: -0.08em;
+  background-color: currentColor;
+  height: 0.95em;
+  opacity: 0.55;
+  animation: leo-caret-blink 1s steps(1) infinite;
+}
+
+.leo-newchat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.leo-newchat ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.leo-newchat li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 13px;
+  color: var(--leo-bullet);
+}
+
+.leo-newchat li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--leo-bullet-dot);
+  flex: none;
+}
+
+.leo-next-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.leo-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: var(--leo-primary);
+  color: var(--leo-primary-foreground);
+  font-size: 14px;
+}
+
+.leo-next svg {
+  width: 10px;
+  height: 10px;
+}
+
+.leo-composer {
+  width: min(100%, var(--leo-column-max));
+}
+
+.leo-composer-shell {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  padding: 10px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.leo-composer-shell textarea {
+  flex: 1 1 auto;
+  min-height: 36px;
+  max-height: 120px;
+  resize: none;
+  border: 0;
+  margin: 0;
+  padding: 6px 8px;
+  background: transparent;
+  color: rgba(15, 23, 42, 0.92);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  outline: none;
+}
+
+.theme-leo-dark .leo-composer-shell textarea {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.leo-composer-shell textarea::placeholder {
+  color: var(--leo-muted-foreground);
+}
+
+.leo-composer-send {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--leo-primary);
+  color: var(--leo-primary-foreground);
+  cursor: pointer;
+}
+
+.leo-composer-send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.leo-composer-send svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leo-caret {
+    animation: none;
+    opacity: 0;
+  }
+}

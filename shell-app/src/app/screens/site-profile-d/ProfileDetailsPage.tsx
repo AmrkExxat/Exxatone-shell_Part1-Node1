@@ -20,7 +20,7 @@ import {
 } from '../../data/prototype/siteProfileD';
 import { CoverBackdrop } from '../site-configuration/site-profile/CoverEditor';
 import { SECTION_TOPICS } from './LeoReview';
-import { LeoMark, LivePill, leoBtn } from './ProfileStatus';
+import { LeoMark, LivePill, leoBadge, leoBtn } from './ProfileStatus';
 
 const SUGGESTIONS = [
   'Clinical capabilities: Nursing, Physical Therapy, Occupational Therapy',
@@ -158,11 +158,11 @@ export function ProfileDetailsPage() {
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut', delay: reduce ? 0 : 0.1 }}
-            className="relative -mt-6 overflow-hidden rounded-[24px] border border-[#ecdff0] bg-[linear-gradient(160deg,#fdf6fb_0%,#f8f4ff_45%,#ffffff_100%)] p-6"
+            className="relative -mt-6 overflow-hidden rounded-[24px] border border-[color-mix(in_srgb,var(--leo-brand)_16%,white)] bg-[linear-gradient(160deg,color-mix(in_srgb,var(--leo-brand)_6%,white)_0%,color-mix(in_srgb,var(--leo-blob-1)_14%,white)_45%,var(--leo-background)_100%)] p-6"
           >
           <div className="flex items-start gap-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#b0186a] to-[#7c3aed] shadow-[0_4px_12px_rgba(176,24,106,0.25)]">
-              <LeoMark className="size-5" />
+            <span className={`size-10 shadow-[0_4px_12px_color-mix(in_srgb,var(--leo-brand)_28%,transparent)] ${leoBadge}`}>
+              <LeoMark className="size-7" />
             </span>
             <div className="min-w-0 flex-1">
               <h2 id="leo-composer-title" className="text-[18px] font-semibold leading-7 text-[#101828]">
@@ -185,7 +185,7 @@ export function ProfileDetailsPage() {
                 transition={{ duration: 0.3 }}
                 className="mt-5"
               >
-                <ol className="space-y-2.5 rounded-[16px] border border-[#ecdff0] bg-white px-5 py-4" aria-label="Leo is building your profile">
+                <ol className="space-y-2.5 rounded-[16px] border border-[color-mix(in_srgb,var(--leo-brand)_16%,white)] bg-white px-5 py-4" aria-label="Leo is building your profile">
                   {READING_STEPS.map((label, index) => {
                     const done = index < step;
                     const current = index === step;
@@ -203,7 +203,7 @@ export function ProfileDetailsPage() {
                             <Check className="size-3.5" aria-hidden />
                           </span>
                         ) : current ? (
-                          <Loader2 className="size-5 text-[#b0186a] motion-safe:animate-spin" aria-hidden />
+                          <Loader2 className="size-5 text-leo-brand motion-safe:animate-spin" aria-hidden />
                         ) : null}
                         <span className={done ? 'text-[#545454]' : 'font-medium text-[#101828]'}>{label}</span>
                       </motion.li>
@@ -216,7 +216,7 @@ export function ProfileDetailsPage() {
               </motion.div>
             ) : (
               <motion.div key="compose" initial={false} exit={reduce ? undefined : { opacity: 0, height: 0 }} transition={{ duration: 0.25 }}>
-                <div className="relative mt-5 rounded-[16px] border border-[#c6c6ca] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow focus-within:border-[#b0186a] focus-within:shadow-[0_0_0_3px_rgba(176,24,106,0.12)]">
+                <div className="relative mt-5 rounded-[16px] border border-[#c6c6ca] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow focus-within:border-[var(--leo-cta-focus)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--leo-brand)_18%,transparent)]">
                   <label htmlFor="leo-note" className="sr-only">
                     Details for Leo
                   </label>
@@ -239,7 +239,7 @@ export function ProfileDetailsPage() {
                     type="button"
                     aria-label="Send to Leo"
                     onClick={build}
-                    className="absolute bottom-3 right-3 grid size-8 place-items-center rounded-full bg-[#b0186a] text-white transition-colors hover:bg-[#95145a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a] focus-visible:ring-offset-2"
+                    className="absolute bottom-3 right-3 grid size-8 place-items-center rounded-full bg-leo-cta text-leo-cta-foreground transition-colors hover:bg-[var(--leo-cta-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)] focus-visible:ring-offset-2"
                   >
                     <ArrowUp className="size-4" aria-hidden />
                   </button>
@@ -252,7 +252,7 @@ export function ProfileDetailsPage() {
                       key={id}
                       type="button"
                       onClick={() => addLabel(id)}
-                      className="inline-flex h-7 items-center gap-1 rounded-full border border-[#e4e1e6] bg-white px-2.5 text-[12px] font-medium text-[#3f3f46] transition-colors hover:border-[#b0186a]/40 hover:text-[#b0186a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]"
+                      className="inline-flex h-7 items-center gap-1 rounded-full border border-[#e4e1e6] bg-white px-2.5 text-[12px] font-medium text-[#3f3f46] transition-colors hover:border-leo-brand/40 hover:text-leo-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]"
                     >
                       <Plus className="size-3" aria-hidden />
                       {NOTE_LABEL[id]}
@@ -269,9 +269,9 @@ export function ProfileDetailsPage() {
                         <button
                           type="button"
                           onClick={() => applySuggestion(text)}
-                          className="flex h-full w-full flex-col items-start gap-1 rounded-[12px] border border-[#ece6f0] bg-white/80 p-3 text-left transition-[border-color,transform] duration-200 hover:border-[#b0186a]/40 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]"
+                          className="flex h-full w-full flex-col items-start gap-1 rounded-[12px] border border-[color-mix(in_srgb,var(--leo-blob-1)_35%,white)] bg-white/80 p-3 text-left transition-[border-color,transform] duration-200 hover:border-leo-brand/40 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]"
                         >
-                          <span className="text-[12px] font-semibold leading-4 text-[#b0186a]">{label}</span>
+                          <span className="text-[12px] font-semibold leading-4 text-leo-brand">{label}</span>
                           <span className="text-[13px] leading-5 text-[#3f3f46]">{body}</span>
                         </button>
                       </li>
@@ -361,7 +361,7 @@ function ProfilePeek({
                         <Check className="size-3" aria-hidden />
                       </span>
                     ) : reading ? (
-                      <Loader2 className="size-4 shrink-0 text-[#b0186a] motion-safe:animate-spin" aria-hidden />
+                      <Loader2 className="size-4 shrink-0 text-leo-brand motion-safe:animate-spin" aria-hidden />
                     ) : (
                       <Circle className="size-4 shrink-0 text-[#8c8c92]" aria-hidden />
                     )}
@@ -375,7 +375,7 @@ function ProfilePeek({
                       filled
                         ? 'bg-[#ecfaf3] font-semibold text-[#0f5c3a]'
                         : reading
-                          ? 'bg-[#fdf2f8] text-[#b0186a]'
+                          ? 'bg-[color-mix(in_srgb,var(--leo-brand)_8%,white)] text-leo-brand'
                           : 'bg-[#f4f4f5] text-[#727279]'
                     }`}
                   >

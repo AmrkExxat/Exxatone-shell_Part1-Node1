@@ -22,7 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import leoMark from '../../../assets/site-configuration/leo-union.png';
+import { LeoMark } from './ProfileStatus';
 import { SITE_LOCATIONS } from '../../data/prototype/siteLocations';
 import { overviewText } from '../../data/prototype/siteProfile';
 import {
@@ -599,9 +599,9 @@ export function CustomCardEditor({
                           onRestoreSection(id, true);
                           onOpenChange(false);
                         }}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#f0c8dc] bg-[#fdf2f8] px-3 text-[12px] font-semibold text-[#b0186a] hover:bg-[#fbe6f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[color-mix(in_srgb,var(--leo-brand)_32%,white)] bg-[color-mix(in_srgb,var(--leo-brand)_7%,white)] px-3 text-[12px] font-semibold text-leo-brand hover:bg-[color-mix(in_srgb,var(--leo-brand)_12%,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]"
                       >
-                        <img src={leoMark} alt="" className="size-3.5" aria-hidden />
+                        <LeoMark className="size-4 text-leo-brand" />
                         Draft with Leo
                       </button>
                       <button

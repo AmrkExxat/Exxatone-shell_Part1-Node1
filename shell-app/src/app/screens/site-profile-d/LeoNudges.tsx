@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useParams } from 'react-router';
 import { toast } from 'sonner';
-import leoMark from '../../../assets/site-configuration/leo-union.png';
+import { LeoMark } from './ProfileStatus';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
 import { ACHIEVEMENTS_A } from '../../data/prototype/leoBuilder';
 import { overviewText } from '../../data/prototype/siteProfile';
@@ -167,17 +167,17 @@ export function LeoNudge({ profile, section, onEdit }: { profile: SiteProfileD; 
         exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
         className="overflow-hidden"
       >
-        <div className="flex items-center gap-2 border-t border-[#f6d3e4] bg-gradient-to-r from-[#fdf2f8] to-[#f6f0ff] px-6 py-2.5">
-          <img src={leoMark} alt="" className="size-4 shrink-0" aria-hidden />
-          <p className="min-w-0 flex-1 text-[13px] leading-5 text-[#6b4a5c]">{nudge.text}</p>
-          <button type="button" onClick={run} className="shrink-0 text-[13px] font-semibold text-[#b0186a] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]">
+        <div className="flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--leo-brand)_22%,white)] bg-gradient-to-r from-[color-mix(in_srgb,var(--leo-brand)_7%,white)] to-[color-mix(in_srgb,var(--leo-blob-1)_14%,white)] px-6 py-2.5">
+          <LeoMark className="size-5 shrink-0 text-leo-brand" />
+          <p className="min-w-0 flex-1 text-[13px] leading-5 text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)]">{nudge.text}</p>
+          <button type="button" onClick={run} className="shrink-0 text-[13px] font-semibold text-leo-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]">
             {nudge.actionLabel}
           </button>
           <button
             type="button"
             aria-label={`Dismiss Leo suggestion for ${D_SECTION_LABEL[section]}`}
             onClick={dismiss}
-            className="grid size-7 shrink-0 place-items-center rounded-[6px] text-[#b0186a] hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]"
+            className="grid size-7 shrink-0 place-items-center rounded-[6px] text-leo-brand hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]"
           >
             <X className="size-3.5" aria-hidden />
           </button>

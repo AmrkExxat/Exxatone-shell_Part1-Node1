@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
-import leoMark from '../../../assets/site-configuration/leo-union.png';
+import { LeoMark, leoBadge } from './ProfileStatus';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
 import { buildWithLeo, draftSection, leoSourceLabel, openFillable } from '../../data/prototype/leoBuilder';
 import { OPPORTUNITY_SEED } from '../../data/prototype/siteOpportunities';
@@ -20,7 +20,6 @@ import {
   type DSection,
   type SiteProfileD,
 } from '../../data/prototype/siteProfileD';
-import { LeoMark } from './ProfileStatus';
 
 const UNDO_MS = 8000;
 
@@ -147,12 +146,12 @@ export function LeoReviewBanner({ profile, onOpenAddSection }: { profile: SitePr
         initial={reduce ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="rounded-[24px] border border-[#ecdff0] bg-[linear-gradient(120deg,#fdf2f8_0%,#f6f0ff_60%,#ffffff_100%)] px-6 py-4"
+        className="rounded-[24px] border border-[color-mix(in_srgb,var(--leo-brand)_16%,white)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--leo-brand)_7%,white)_0%,color-mix(in_srgb,var(--leo-blob-1)_16%,white)_60%,var(--leo-background)_100%)] px-6 py-4"
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex min-w-0 max-w-lg items-start gap-4">
-            <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#b0186a] to-[#7c3aed]">
-              <LeoMark className="size-4" />
+            <span className={`mt-0.5 size-9 ${leoBadge}`}>
+              <LeoMark className="size-6" />
             </span>
             <div className="min-w-0">
               <p className="text-[15px] font-semibold leading-6 text-[#101828]">
@@ -160,7 +159,7 @@ export function LeoReviewBanner({ profile, onOpenAddSection }: { profile: SitePr
                 {names.length ? `: ${names.join(', ')}` : ''}
                 {rest > 0 ? `, +${rest} more` : ''}
               </p>
-              <p className="mt-0.5 text-[13px] leading-5 text-[#6b4a5c]">
+              <p className="mt-0.5 text-[13px] leading-5 text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)]">
                 Leo can draft {emptyCount === 1 ? 'it' : 'them'} in one click. Review each draft to keep it, or add it yourself, so {NETWORK_SCHOOL_COUNT} partner schools see a complete profile.
               </p>
               {removedCount > 0 && onOpenAddSection ? (
@@ -175,9 +174,9 @@ export function LeoReviewBanner({ profile, onOpenAddSection }: { profile: SitePr
             disabled={drafting}
             aria-busy={drafting}
             onClick={draftRemaining}
-            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-[#b0186a] px-4 text-[13px] font-semibold text-white hover:bg-[#95145a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a] focus-visible:ring-offset-2 disabled:cursor-progress"
+            className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-leo-cta px-4 text-[13px] font-semibold text-leo-cta-foreground hover:bg-[var(--leo-cta-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)] focus-visible:ring-offset-2 disabled:cursor-progress"
           >
-            {drafting ? <Loader2 className="size-3.5 motion-safe:animate-spin" aria-hidden /> : <LeoMark className="size-3.5" />}
+            {drafting ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden /> : <LeoMark className="size-5" />}
             {drafting ? 'Drafting sections…' : 'Draft remaining with Leo'}
           </button>
         </div>
@@ -201,11 +200,11 @@ export function LeoReviewBanner({ profile, onOpenAddSection }: { profile: SitePr
       initial={reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="rounded-[24px] border border-[#ecdff0] bg-[linear-gradient(120deg,#fdf2f8_0%,#f6f0ff_60%,#ffffff_100%)] px-6 py-4"
+      className="rounded-[24px] border border-[color-mix(in_srgb,var(--leo-brand)_16%,white)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--leo-brand)_7%,white)_0%,color-mix(in_srgb,var(--leo-blob-1)_16%,white)_60%,var(--leo-background)_100%)] px-6 py-4"
     >
       <div className="flex flex-wrap items-start gap-4">
-        <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#b0186a] to-[#7c3aed]">
-          <LeoMark className="size-4" />
+        <span className={`mt-0.5 size-9 ${leoBadge}`}>
+          <LeoMark className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-semibold leading-6 text-[#101828]">
@@ -213,14 +212,14 @@ export function LeoReviewBanner({ profile, onOpenAddSection }: { profile: SitePr
               ? `${count} ${count === 1 ? 'Leo draft' : 'Leo drafts'} left to review`
               : `Leo drafted ${sectionsWord(count)} from your website and Exxat records.`}
           </p>
-          <p className="text-[13px] leading-5 text-[#6b4a5c]">
+          <p className="text-[13px] leading-5 text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)]">
             Schools only see a section after you keep it.
             {keptFillableCount > 0 ? ` ${keptFillableCount} kept.` : ''}
             {emptyCount > 0 ? ` ${sectionsWord(emptyCount)} still open.` : ''}
           </p>
           <ul className="mt-2 flex flex-wrap items-center gap-1.5">
             {chips.map((source) => (
-              <li key={source} className="rounded-full border border-[#f0d4e4] bg-white px-2 py-0.5 text-[12px] leading-4 text-[#6b4a5c]">
+              <li key={source} className="rounded-full border border-[color-mix(in_srgb,var(--leo-brand)_24%,white)] bg-leo-background px-2 py-0.5 text-[12px] leading-4 text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)]">
                 {bySource[source]} {leoSourceLabel(source)}
               </li>
             ))}
@@ -235,14 +234,14 @@ export function LeoReviewBanner({ profile, onOpenAddSection }: { profile: SitePr
           <button
             type="button"
             onClick={review.removeAll}
-            className="inline-flex h-9 items-center rounded-[8px] border border-[#e4cfe0] bg-white px-3.5 text-[13px] font-semibold text-[#6b4a5c] hover:bg-[#fdf6fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]"
+            className="inline-flex h-9 items-center rounded-[8px] border border-[color-mix(in_srgb,var(--leo-brand)_24%,white)] bg-leo-background px-3.5 text-[13px] font-semibold text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)] hover:bg-[color-mix(in_srgb,var(--leo-brand)_6%,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]"
           >
             {partial ? 'Remove remaining' : 'Remove all'}
           </button>
           <button
             type="button"
             onClick={review.keepAll}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[#b0186a] px-4 text-[13px] font-semibold text-white hover:bg-[#95145a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a] focus-visible:ring-offset-2"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-leo-cta px-4 text-[13px] font-semibold text-leo-cta-foreground hover:bg-[var(--leo-cta-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)] focus-visible:ring-offset-2"
           >
             <Check className="size-4" aria-hidden />
             {partial ? `Keep remaining (${count})` : 'Keep all'}
@@ -269,15 +268,15 @@ function RestorePill({ count, onClick }: { count: number; onClick: () => void })
 export function LeoPendingStrip({ profile, section }: { profile: SiteProfileD; section: DSection }) {
   const review = useLeoReview();
   return (
-    <div role="note" aria-label={`${D_SECTION_LABEL[section]} drafted by Leo`} className="flex items-center gap-2 border-t border-[#f6d3e4] bg-gradient-to-r from-[#fdf2f8] to-[#f6f0ff] px-6 py-2.5">
-      <img src={leoMark} alt="" className="size-4 shrink-0" aria-hidden />
-      <p className="min-w-0 flex-1 text-[13px] leading-5 text-[#6b4a5c]">
+    <div role="note" aria-label={`${D_SECTION_LABEL[section]} drafted by Leo`} className="flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--leo-brand)_22%,white)] bg-gradient-to-r from-[color-mix(in_srgb,var(--leo-brand)_7%,white)] to-[color-mix(in_srgb,var(--leo-blob-1)_14%,white)] px-6 py-2.5">
+      <LeoMark className="size-5 shrink-0 text-leo-brand" />
+      <p className="min-w-0 flex-1 text-[13px] leading-5 text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)]">
         <span className="font-semibold">Drafted by Leo</span> · {leoSourceLabel(profile.leoSource[section])}
       </p>
       <button
         type="button"
         onClick={() => review.remove(section)}
-        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[6px] px-2 text-[13px] font-semibold text-[#6b4a5c] hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]"
+        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[6px] px-2 text-[13px] font-semibold text-[color-mix(in_srgb,var(--leo-brand)_38%,#3f3f46)] hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]"
       >
         <X className="size-3.5" aria-hidden />
         Remove
@@ -285,7 +284,7 @@ export function LeoPendingStrip({ profile, section }: { profile: SiteProfileD; s
       <button
         type="button"
         onClick={() => review.keep(section)}
-        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[6px] bg-[#b0186a] px-2.5 text-[13px] font-semibold text-white hover:bg-[#95145a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a] focus-visible:ring-offset-1"
+        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[6px] bg-leo-cta px-2.5 text-[13px] font-semibold text-leo-cta-foreground hover:bg-[var(--leo-cta-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)] focus-visible:ring-offset-1"
       >
         <Check className="size-3.5" aria-hidden />
         Keep
@@ -315,7 +314,7 @@ export const SECTION_TOPICS: Partial<Record<DSection, string[]>> = {
 const quietBtn =
   'inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#c6c6ca] bg-white px-3 text-[13px] font-medium text-[#3f3f46] hover:bg-[#f4f4f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f51b5]';
 const leoQuietBtn =
-  'inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#f0c8dc] bg-[#fdf2f8] px-3 text-[13px] font-semibold text-[#b0186a] hover:bg-[#fbe6f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b0186a]';
+  'inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[color-mix(in_srgb,var(--leo-brand)_32%,white)] bg-[color-mix(in_srgb,var(--leo-brand)_7%,white)] px-3 text-[13px] font-semibold text-leo-brand hover:bg-[color-mix(in_srgb,var(--leo-brand)_12%,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]';
 
 /** Body for a built-in section with no content yet. Edit page only. */
 export function EmptySection({ section, onAdd }: { section: DSection; onAdd: () => void }) {
@@ -345,7 +344,7 @@ export function EmptySection({ section, onAdd }: { section: DSection; onAdd: () 
         ) : (
           <>
             <button type="button" className={leoQuietBtn} onClick={() => review.draft(section)}>
-              <img src={leoMark} alt="" className="size-3.5" aria-hidden />
+              <LeoMark className="size-4 text-leo-brand" />
               Draft with Leo
             </button>
             <button type="button" className={quietBtn} onClick={onAdd}>

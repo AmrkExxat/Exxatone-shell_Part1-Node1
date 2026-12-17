@@ -1,6 +1,6 @@
 import { Check, ChevronDown, ChevronUp, Circle, CircleUser, Eye, Globe, SlidersHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
-import leoMark from '../../../assets/site-configuration/leo-union.png';
+import { LeoMark } from './ProfileStatus';
 import { Switch } from '../../components/ui/switch';
 import {
   activeSections,
@@ -51,7 +51,7 @@ export function SiteProfileDRail({
           <span className="text-[12px] text-[#101828]">{percent}%</span>
         </div>
         <button type="button" className="mt-4 flex w-full items-center gap-2 text-left" aria-expanded={checklistOpen} onClick={onToggleChecklist}>
-          <img src={leoMark} alt="" className="size-4 shrink-0" aria-hidden />
+          <LeoMark className="size-5 shrink-0 text-leo-brand" />
           <span className="flex-1 text-[14px] text-[#545454]">{percent === 100 ? 'Your profile is complete.' : 'You are missing out on visibility.'}</span>
           {checklistOpen ? <ChevronUp className="size-5 text-[#545454]" /> : <ChevronDown className="size-5 text-[#545454]" />}
         </button>
