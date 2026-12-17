@@ -13,6 +13,7 @@ import {
 } from '../../components/ui/alert-dialog';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '../../components/ui/breadcrumb';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
+import { publicProfilePath, SITE_PROFILE_EDITION_LABEL, siteProfileBase } from '../../data/siteProfileEdition';
 import { overviewText } from '../../data/prototype/siteProfile';
 import {
   clampCardLimit,
@@ -58,6 +59,8 @@ export function SiteProfileDPage() {
   const fromConfig = searchParams.get('from') === 'config';
   const stayOnEditor = searchParams.get('edit') === '1';
   const api = useSiteProfileD();
+  const edition = api.edition;
+  const profileBase = siteProfileBase(siteId, edition);
   const review = useLeoReview();
   const stored = api.profileFor(siteId);
   const profile = stored.draft;
@@ -81,8 +84,8 @@ export function SiteProfileDPage() {
   const { rootRef, active, go } = useSectionTabs(cards.map((card) => card.id));
   const compactCover = useCompactCover(rootRef);
   const shareUrl = profile.showVisibilitySettings
-    ? `${window.location.origin}/profile/${siteId}/d/view`
-    : `${window.location.origin}/profile/${siteId}/d/view?as=member`;
+    ? `${window.location.origin}${publicProfilePath(siteId, edition)}/view`
+    : `${window.location.origin}${publicProfilePath(siteId, edition)}/view?as=member`;
   const close = (open: boolean) => !open && setEditor(null);
   useEffect(() => {
     const bar = barRef.current;
@@ -100,7 +103,7 @@ export function SiteProfileDPage() {
 
   function openPreview() {
     api.markPreviewed(siteId);
-    window.open(`/profile/${siteId}/d`, '_blank', 'noopener');
+    window.open(publicProfilePath(siteId, edition), '_blank', 'noopener');
   }
 
   function removeCard(target: RemoveTarget) {
@@ -139,7 +142,7 @@ export function SiteProfileDPage() {
 
   const pending = siteProfilePending(profile);
   if (fromConfig && !stayOnEditor && pending && !pending.started) {
-    return <Navigate to={`/site/${siteId}/site-profile/leo?leo=1&from=config`} replace />;
+    return <Navigate to={`${profileBase}/leo?leo=1&from=config`} replace />;
   }
 
   function setCardLimit(next: number) {
@@ -164,7 +167,7 @@ export function SiteProfileDPage() {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage className="font-semibold text-[#101828]">Site Profile</BreadcrumbPage>
+                <BreadcrumbPage className="font-semibold text-[#101828]">{SITE_PROFILE_EDITION_LABEL[edition]}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>

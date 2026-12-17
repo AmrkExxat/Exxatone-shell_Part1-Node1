@@ -9,6 +9,7 @@ import { Toaster } from 'sonner';
 import { ClearanceRecordsProvider } from '../data/ClearanceRecordsContext';
 import { useSiteProfileD } from '../data/SiteProfileDContext';
 import { siteProfilePending } from '../data/prototype/siteProfileD';
+import { selectEdition, selectedEdition, siteProfileBase } from '../data/siteProfileEdition';
 
 /**
  * Site-admin shell — RubixHeader + RubixSidebar; screens render via <Outlet/>.
@@ -74,8 +75,24 @@ export function SiteShell() {
         onRoleChange={setRole}
         siteCountMode={session.siteCountMode}
         onSiteCountModeChange={setSiteCountMode}
-        siteProfilePending={siteId ? siteProfilePending(profiles.profileFor(siteId).draft) != null : false}
-        onSiteProfile={siteId ? () => navigate(`/site/${siteId}/site-profile`) : undefined}
+        siteProfilePending={siteId ? siteProfilePending(profiles.profileFor(siteId, selectedEdition()).draft) != null : false}
+        onSiteProfile={
+          siteId
+            ? () => {
+                selectEdition('current');
+                navigate(siteProfileBase(siteId, 'current'));
+              }
+            : undefined
+        }
+        siteProfileNextPending={siteId ? siteProfilePending(profiles.profileFor(siteId, 'next').draft) != null : false}
+        onSiteProfileNext={
+          siteId
+            ? () => {
+                selectEdition('next');
+                navigate(siteProfileBase(siteId, 'next'));
+              }
+            : undefined
+        }
       />
       <div className="flex flex-1 overflow-hidden">
         <RubixSidebar

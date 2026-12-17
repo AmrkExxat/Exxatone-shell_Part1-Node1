@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { Toaster } from 'sonner';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
+import { publicProfilePath } from '../../data/siteProfileEdition';
 import { listedCards, previewSummary, resolveAudience, type DAudience, type DCustomCard, type DSection, type SiteProfileD } from '../../data/prototype/siteProfileD';
 import { profileBtnOutline } from '../site-configuration/site-profile/profileUi';
 import { PreviewAudienceBar } from './PreviewAudienceBar';
@@ -22,9 +23,9 @@ const PRINT = `
 const ICON_BTN =
   'inline-flex size-9 items-center justify-center rounded-[6px] border border-[#e5e7eb] bg-white text-[#3f3f46] hover:bg-[#f5f5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f51b5]';
 
-function shareUrlFor(siteId: string, audience: DAudience) {
-  const path = `/profile/${siteId}/d/view`;
-  return audience === 'public' ? `${window.location.origin}${path}` : `${window.location.origin}${path}?as=member`;
+function shareUrlFor(siteId: string, audience: DAudience, path: string) {
+  const view = `${path}/view`;
+  return audience === 'public' ? `${window.location.origin}${view}` : `${window.location.origin}${view}?as=member`;
 }
 
 function Unavailable() {
@@ -63,7 +64,8 @@ function ProfileBody({ profile, audience, coverTop = 0 }: { profile: SiteProfile
 export function SiteProfileDPreviewTab() {
   const { siteId = '' } = useParams<{ siteId: string }>();
   const [params, setParams] = useSearchParams();
-  const stored = useSiteProfileD().profileFor(siteId);
+  const api = useSiteProfileD();
+  const stored = api.profileFor(siteId);
   const profile = stored.draft;
   const requested = params.get('as') === 'member' ? 'member' : params.get('as') === 'public' ? 'public' : null;
   const audience = resolveAudience(profile, requested);
@@ -110,7 +112,7 @@ export function SiteProfileDPreviewTab() {
       <ProfileBody profile={profile} audience={audience} coverTop={barHeight} />
       <SiteProfileDShareDialog
         open={shareOpen}
-        url={shareUrlFor(siteId, audience)}
+        url={shareUrlFor(siteId, audience, publicProfilePath(siteId, api.edition))}
         audience={audience}
         publicAvailable={profile.showVisibilitySettings}
         shown={summary.shown}

@@ -109,6 +109,8 @@ export const router = createBrowserRouter([
       { path: 'login', element: <LoginPage /> },
       { path: 'profile/:siteId/d', element: <SiteProfileDPreviewTab /> },
       { path: 'profile/:siteId/d/view', element: <SiteProfileDPublicPage /> },
+      { path: 'profile/:siteId/d-next', element: <SiteProfileDPreviewTab /> },
+      { path: 'profile/:siteId/d-next/view', element: <SiteProfileDPublicPage /> },
 
       {
         path: 'choose-products',
@@ -190,6 +192,9 @@ export const router = createBrowserRouter([
           { path: 'site-profile', element: <SiteProfileDPage /> },
           { path: 'site-profile/leo', element: <ProfileDetailsPage /> },
           { path: 'site-profile/build', element: <Navigate to="../site-profile/leo" replace /> },
+          { path: 'site-profile-next', element: <SiteProfileDPage /> },
+          { path: 'site-profile-next/leo', element: <ProfileDetailsPage /> },
+          { path: 'site-profile-next/build', element: <Navigate to="../site-profile-next/leo" replace /> },
           {
             path: 'site-configuration',
             element: <SiteConfigurationLayout />,

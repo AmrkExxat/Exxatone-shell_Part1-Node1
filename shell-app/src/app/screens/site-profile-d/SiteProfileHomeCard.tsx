@@ -5,13 +5,16 @@ import bedlamLogo from '../../../assets/site-configuration/bedlam-logo.png';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
 import { prototypeSite } from '../../data/prototype/site';
 import { NETWORK_SCHOOL_COUNT, siteProfilePending } from '../../data/prototype/siteProfileD';
+import { selectedEdition, SITE_PROFILE_EDITION_LABEL, siteProfileBase } from '../../data/siteProfileEdition';
 import { LeoMark, LivePill, ProgressRing, SectionChips, leoBtn } from './ProfileStatus';
 
 /** Home: the site's profile in collapsed form, with a nudge to finish it. Hidden once every section is kept. */
 export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
-  const profile = useSiteProfileD().profileFor(siteId).draft;
+  const edition = selectedEdition();
+  const base = siteProfileBase(siteId, edition);
+  const profile = useSiteProfileD().profileFor(siteId, edition).draft;
   const pending = siteProfilePending(profile);
   if (!pending) return null;
   const { cover } = profile;
@@ -21,7 +24,7 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
 
   return (
     <motion.section
-      aria-label="Your site profile"
+      aria-label={SITE_PROFILE_EDITION_LABEL[edition]}
       initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -35,6 +38,7 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
           </span>
           <div className="min-w-0">
             <p className="truncate text-[15px] font-semibold leading-5 text-[#101828]">{cover.name}</p>
+            <p className="truncate text-[12px] font-semibold leading-4 text-[#3f51b5]">{SITE_PROFILE_EDITION_LABEL[edition]}</p>
             <p className="mt-0.5 truncate text-[12px] leading-4 text-[#727279]">{meta}</p>
             <p className="mt-1.5">
               <LivePill />
@@ -73,24 +77,24 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
           <ProgressRing percent={pending.percent} />
           <div className="flex flex-col items-start gap-1.5">
             {reviewing ? (
-              <button type="button" className={leoBtn} onClick={() => navigate(`/site/${siteId}/site-profile`)}>
+              <button type="button" className={leoBtn} onClick={() => navigate(base)}>
                 <LeoMark />
                 Review drafts
               </button>
             ) : inProgress ? (
-              <button type="button" className={leoBtn} onClick={() => navigate(`/site/${siteId}/site-profile?draftRemaining=1`)}>
+              <button type="button" className={leoBtn} onClick={() => navigate(`${base}?draftRemaining=1`)}>
                 <LeoMark />
                 Draft remaining with Leo
               </button>
             ) : (
-              <button type="button" className={leoBtn} onClick={() => navigate(`/site/${siteId}/site-profile/leo?leo=1`)}>
+              <button type="button" className={leoBtn} onClick={() => navigate(`${base}/leo?leo=1`)}>
                 <LeoMark />
                 Complete with Leo
               </button>
             )}
             <button
               type="button"
-              onClick={() => navigate(`/site/${siteId}/site-profile`)}
+              onClick={() => navigate(base)}
               className="inline-flex items-center gap-1 px-1 text-[13px] font-medium text-[#3f51b5] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f51b5]"
             >
               View profile

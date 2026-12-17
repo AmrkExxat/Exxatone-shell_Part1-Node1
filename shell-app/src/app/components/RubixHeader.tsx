@@ -39,6 +39,9 @@ export interface RubixHeaderProps {
   /** True while the site profile still has sections to finish. */
   siteProfilePending?: boolean;
   onSiteProfile?: () => void;
+  /** Second demo of Site Profile. Its pending badge is independent of the current one. */
+  siteProfileNextPending?: boolean;
+  onSiteProfileNext?: () => void;
 }
 
 /**
@@ -63,6 +66,8 @@ export function RubixHeader({
   onSiteCountModeChange,
   siteProfilePending = false,
   onSiteProfile,
+  siteProfileNextPending = false,
+  onSiteProfileNext,
 }: RubixHeaderProps) {
   return (
     <div className="bg-neutral-0 border-b border-neutral-200 shrink-0">
@@ -179,6 +184,18 @@ export function RubixHeader({
                       </span>
                     ) : null}
                   </DropdownMenuItem>
+                  {onSiteProfileNext ? (
+                    <DropdownMenuItem className="cursor-pointer" onClick={onSiteProfileNext}>
+                      <FontAwesomeIcon name="idCard" className="w-4 h-4 mr-2" />
+                      Site Profile (updated)
+                      {siteProfileNextPending ? (
+                        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-negative-default">
+                          <span className="size-1.5 rounded-full bg-negative-default" aria-hidden />
+                          Pending
+                        </span>
+                      ) : null}
+                    </DropdownMenuItem>
+                  ) : null}
                 </>
               ) : null}
               <DropdownMenuSeparator />

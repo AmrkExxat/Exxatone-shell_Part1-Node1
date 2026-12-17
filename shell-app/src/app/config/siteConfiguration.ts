@@ -1,3 +1,5 @@
+import { selectedEdition, siteProfileBase } from '../data/siteProfileEdition';
+
 /** Site Configuration — secondary nav IA (prod reference) + mock Bedlam site profile. */
 
 export type SiteConfigNavLeaf = {
@@ -24,7 +26,7 @@ export const SITE_CONFIG_NAV_SECTIONS: SiteConfigNavSection[] = [
         id: 'site-profile',
         label: 'Site Profile',
         segment: 'site-details/profile-details',
-        externalPath: (siteId) => `/site/${siteId}/site-profile?from=config`,
+        externalPath: (siteId) => `${siteProfileBase(siteId, selectedEdition())}?from=config`,
       },
       { id: 'designations', label: 'Designations', segment: 'site-details/designations' },
       { id: 'location-grouping', label: 'Location Grouping', segment: 'site-details/location-grouping' },

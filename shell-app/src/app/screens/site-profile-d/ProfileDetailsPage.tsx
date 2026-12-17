@@ -7,6 +7,7 @@ import bedlamLogo from '../../../assets/site-configuration/bedlam-logo.png';
 import doctorIllustration from '../../../assets/site-profile/doctor.svg';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '../../components/ui/breadcrumb';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
+import { SITE_PROFILE_EDITION_LABEL, siteProfileBase } from '../../data/siteProfileEdition';
 import { buildWithLeo, NOTE_LABEL, NOTE_SECTIONS, openFillable, READING_STEPS } from '../../data/prototype/leoBuilder';
 import { prototypeSite } from '../../data/prototype/site';
 import { SITE_LOCATIONS } from '../../data/prototype/siteLocations';
@@ -47,7 +48,7 @@ export function ProfileDetailsPage() {
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   noteRef.current = note;
 
-  const profilePath = `/site/${siteId}/site-profile${fromConfig ? '?from=config&edit=1' : ''}`;
+  const profilePath = `${siteProfileBase(siteId, api.edition)}${fromConfig ? '?from=config&edit=1' : ''}`;
 
   useEffect(() => {
     if (params.get('leo') !== '1' || open.length === 0) return;
@@ -124,7 +125,7 @@ export function ProfileDetailsPage() {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink asChild className="text-[#3f51b5] hover:text-[#3544a5] hover:underline">
-                <Link to={profilePath}>Site Profile</Link>
+                <Link to={profilePath}>{SITE_PROFILE_EDITION_LABEL[api.edition]}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
 import {
   createStoredSiteProfileD,
   hydrateSiteProfileD,
@@ -6,11 +7,14 @@ import {
   type SiteProfileD,
   type StoredSiteProfileD,
 } from './prototype/siteProfileD';
+import { editionFromPath, SITE_PROFILE_NEXT_STORAGE_KEY, type SiteProfileEdition } from './siteProfileEdition';
 
 type Store = Record<string, StoredSiteProfileD>;
 
 type SiteProfileDContextValue = {
-  profileFor: (siteId: string) => StoredSiteProfileD;
+  edition: SiteProfileEdition;
+  /** The open edition, unless a caller asks for the other saved profile. */
+  profileFor: (siteId: string, edition?: SiteProfileEdition) => StoredSiteProfileD;
   update: (siteId: string, recipe: (draft: SiteProfileD) => SiteProfileD) => void;
   /** In-memory only. A refresh or Reset Database clears it. */
   markPreviewed: (siteId: string) => void;
@@ -19,10 +23,15 @@ type SiteProfileDContextValue = {
 
 const SiteProfileDContext = createContext<SiteProfileDContextValue | null>(null);
 
-function loadStore(): Store {
+const STORAGE_KEY: Record<SiteProfileEdition, string> = {
+  current: SITE_PROFILE_D_STORAGE_KEY,
+  next: SITE_PROFILE_NEXT_STORAGE_KEY,
+};
+
+function loadStore(key: string): Store {
   if (typeof localStorage === 'undefined') return {};
   try {
-    const raw = localStorage.getItem(SITE_PROFILE_D_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const store: Store = {};
@@ -35,22 +44,28 @@ function loadStore(): Store {
   }
 }
 
+function loadStores(): Record<SiteProfileEdition, Store> {
+  return { current: loadStore(STORAGE_KEY.current), next: loadStore(STORAGE_KEY.next) };
+}
+
 export function SiteProfileDProvider({ children }: { children: ReactNode }) {
-  const [store, setStore] = useState<Store>(loadStore);
+  const edition = editionFromPath(useLocation().pathname);
+  const [stores, setStores] = useState<Record<SiteProfileEdition, Store>>(loadStores);
   const [unlocked, setUnlocked] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     try {
-      localStorage.setItem(SITE_PROFILE_D_STORAGE_KEY, JSON.stringify(store));
+      localStorage.setItem(STORAGE_KEY.current, JSON.stringify(stores.current));
+      localStorage.setItem(STORAGE_KEY.next, JSON.stringify(stores.next));
     } catch {
       // The in-memory profile still works for this visit.
     }
-  }, [store]);
+  }, [stores]);
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== SITE_PROFILE_D_STORAGE_KEY) return;
-      setStore(loadStore());
+      if (event.key !== STORAGE_KEY.current && event.key !== STORAGE_KEY.next) return;
+      setStores(loadStores());
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -58,16 +73,21 @@ export function SiteProfileDProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<SiteProfileDContextValue>(
     () => ({
-      profileFor: (siteId) => store[siteId] ?? createStoredSiteProfileD(),
+      edition,
+      profileFor: (siteId, which = edition) => stores[which][siteId] ?? createStoredSiteProfileD(),
       update: (siteId, recipe) =>
-        setStore((existing) => {
-          const previous = existing[siteId] ?? createStoredSiteProfileD();
-          return { ...existing, [siteId]: { draft: recipe(previous.draft) } };
+        setStores((existing) => {
+          const bucket = existing[edition];
+          const previous = bucket[siteId] ?? createStoredSiteProfileD();
+          return { ...existing, [edition]: { ...bucket, [siteId]: { draft: recipe(previous.draft) } } };
         }),
-      markPreviewed: (siteId) => setUnlocked((current) => (current[siteId] ? current : { ...current, [siteId]: true })),
-      isShareUnlocked: (siteId) => Boolean(unlocked[siteId]),
+      markPreviewed: (siteId) => {
+        const key = `${edition}:${siteId}`;
+        setUnlocked((current) => (current[key] ? current : { ...current, [key]: true }));
+      },
+      isShareUnlocked: (siteId) => Boolean(unlocked[`${edition}:${siteId}`]),
     }),
-    [store, unlocked],
+    [edition, stores, unlocked],
   );
 
   return <SiteProfileDContext.Provider value={value}>{children}</SiteProfileDContext.Provider>;
@@ -81,4 +101,5 @@ export function useSiteProfileD() {
 
 export function resetSiteProfilesD() {
   localStorage.removeItem(SITE_PROFILE_D_STORAGE_KEY);
+  localStorage.removeItem(SITE_PROFILE_NEXT_STORAGE_KEY);
 }
