@@ -1,37 +1,65 @@
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
-import type { Visibility } from '../../data/prototype/siteProfile';
-import type { DCapabilities } from '../../data/prototype/siteProfileD';
+import { overviewText, type Visibility } from '../../data/prototype/siteProfile';
+import type { DCapabilities, DPopulation, SiteProfileD } from '../../data/prototype/siteProfileD';
 import { EditorSheet } from '../site-configuration/site-profile/EditorSheet';
 import { drawerSection } from '../site-configuration/site-profile/profileDrawer';
 import { profileField } from '../site-configuration/site-profile/profileUi';
 import { VisibilitySelector } from '../site-configuration/site-profile/VisibilitySelector';
-import { LeoSuggest } from './LeoAssist';
+import { LeoSuggest, LeoWriter } from './LeoAssist';
+import { RichTextField } from './RichTextField';
 
-const FIELDS: { key: keyof DCapabilities; label: string; placeholder: string }[] = [
+const CURRENT_FIELDS: { key: keyof DCapabilities; label: string; placeholder: string }[] = [
   { key: 'specialties', label: 'Specialties', placeholder: 'Add a specialty' },
   { key: 'disciplines', label: 'Disciplines hosted', placeholder: 'Add a discipline' },
   { key: 'placementTypes', label: 'Placement types', placeholder: 'Add a placement type' },
 ];
 
+const UPDATED_FIELDS: { key: keyof DCapabilities; label: string; placeholder: string }[] = [
+  { key: 'disciplines', label: 'Disciplines', placeholder: 'Add a discipline' },
+  { key: 'specialties', label: 'Specialisation Types', placeholder: 'Add a specialisation type' },
+  { key: 'placementTypes', label: 'Programme Types', placeholder: 'Add a programme type' },
+];
+
+function populationToHtml(population: DPopulation) {
+  if (population.summary.includes('<')) return population.summary;
+  return [population.summary, ...population.points]
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((item) => `<p>${item.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`)
+    .join('');
+}
+
 export function CapabilitiesEditor({
   open,
+  updated = false,
+  profile,
   capabilities,
+  population,
   visibility: savedVisibility,
   showVisibility,
   onOpenChange,
   onSave,
 }: {
   open: boolean;
+  updated?: boolean;
+  profile?: SiteProfileD;
   capabilities: DCapabilities;
+  population?: DPopulation;
   visibility: Visibility;
   showVisibility: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (capabilities: DCapabilities, visibility: Visibility) => void;
+  onSave: (capabilities: DCapabilities, visibility: Visibility, population?: DPopulation) => void;
 }) {
+  const fields = updated ? UPDATED_FIELDS : CURRENT_FIELDS;
   const [value, setValue] = useState<DCapabilities>(capabilities);
+  const [populationHtml, setPopulationHtml] = useState(population ? populationToHtml(population) : '');
+  const [populationRev, setPopulationRev] = useState(0);
   const [visibility, setVisibility] = useState(savedVisibility);
-  const dirty = visibility !== savedVisibility || JSON.stringify(value) !== JSON.stringify(capabilities);
+  const dirty =
+    visibility !== savedVisibility ||
+    JSON.stringify(value) !== JSON.stringify(capabilities) ||
+    (updated && populationHtml !== (population ? populationToHtml(population) : ''));
 
   function add(key: keyof DCapabilities, item: string) {
     const next = item.trim();
@@ -43,17 +71,17 @@ export function CapabilitiesEditor({
     <EditorSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Clinical capabilities"
-      description="Specialties, disciplines, and placement types schools can filter by."
+      title={updated ? 'Services and Specialities' : 'Clinical capabilities'}
+      description={updated ? 'Disciplines, specialisation types, programme types, and the patients a placement would meet.' : 'Specialties, disciplines, and placement types schools can filter by.'}
       isDirty={dirty}
       onSave={() => {
-        onSave(value, visibility);
+        onSave(value, visibility, updated ? { summary: populationHtml, points: [] } : undefined);
         onOpenChange(false);
       }}
     >
-      {showVisibility ? <VisibilitySelector name="Clinical capabilities" value={visibility} onChange={setVisibility} /> : null}
+      {showVisibility ? <VisibilitySelector name={updated ? 'Services and Specialities' : 'Clinical capabilities'} value={visibility} onChange={setVisibility} /> : null}
       <div className={`flex flex-col gap-3 ${showVisibility ? 'mt-3' : ''}`}>
-        {FIELDS.map((field) => (
+        {fields.map((field) => (
           <div key={field.key} className={drawerSection}>
             <ChipField
               label={field.label}
@@ -65,6 +93,24 @@ export function CapabilitiesEditor({
             {field.key === 'specialties' ? <LeoSuggest current={value.specialties} onAccept={(item) => add('specialties', item)} /> : null}
           </div>
         ))}
+        {updated && profile ? (
+          <div className={drawerSection}>
+            <p className="text-[14px] font-semibold text-[#212121]">Patient Population</p>
+            <div className="mt-3">
+              <LeoWriter
+                profile={profile}
+                text={overviewText(populationHtml)}
+                replace={(html) => {
+                  setPopulationHtml(html);
+                  setPopulationRev((rev) => rev + 1);
+                }}
+              />
+            </div>
+            <div className="mt-3">
+              <RichTextField key={populationRev} value={populationHtml} onChange={setPopulationHtml} label="Patient Population" placeholder="Describe the patient population" />
+            </div>
+          </div>
+        ) : null}
       </div>
     </EditorSheet>
   );

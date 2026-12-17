@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { Toaster } from 'sonner';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
-import { publicProfilePath } from '../../data/siteProfileEdition';
+import { presentProfileCards, publicProfilePath } from '../../data/siteProfileEdition';
 import { listedCards, previewSummary, resolveAudience, type DAudience, type DCustomCard, type DSection, type SiteProfileD } from '../../data/prototype/siteProfileD';
 import { profileBtnOutline } from '../site-configuration/site-profile/profileUi';
 import { PreviewAudienceBar } from './PreviewAudienceBar';
@@ -37,8 +37,8 @@ function Unavailable() {
   );
 }
 
-function ProfileBody({ profile, audience, coverTop = 0 }: { profile: SiteProfileD; audience: DAudience; coverTop?: number }) {
-  const cards = listedCards(profile, audience);
+function ProfileBody({ profile, audience, coverTop = 0, edition = 'current' }: { profile: SiteProfileD; audience: DAudience; coverTop?: number; edition?: 'current' | 'next' }) {
+  const cards = presentProfileCards(listedCards(profile, audience), edition);
   const builtInIds = cards.filter((card) => card.builtIn).map((card) => card.id as DSection);
   const customShown = cards
     .filter((card) => !card.builtIn)
@@ -53,7 +53,7 @@ function ProfileBody({ profile, audience, coverTop = 0 }: { profile: SiteProfile
         <SiteProfileDHeader profile={profile} tabs={cards} active={active} editing={false} compact={compactCover} onTab={go} onEditCover={() => undefined} />
       </div>
       {cards.length ? (
-        <SiteProfileDSections profile={profile} sections={builtInIds} customCards={customShown} editing={false} onEdit={() => undefined} />
+        <SiteProfileDSections edition={edition} profile={profile} sections={builtInIds} customCards={customShown} editing={false} onEdit={() => undefined} />
       ) : (
         <p className="rounded-[24px] border border-[#c6c6ca] bg-white px-6 py-8 text-center text-[14px] text-[#727279]">No sections are included in this preview.</p>
       )}
@@ -109,7 +109,7 @@ export function SiteProfileDPreviewTab() {
           </div>
         </div>
       </div>
-      <ProfileBody profile={profile} audience={audience} coverTop={barHeight} />
+      <ProfileBody profile={profile} audience={audience} coverTop={barHeight} edition={api.edition} />
       <SiteProfileDShareDialog
         open={shareOpen}
         url={shareUrlFor(siteId, audience, publicProfilePath(siteId, api.edition))}
@@ -127,7 +127,8 @@ export function SiteProfileDPreviewTab() {
 export function SiteProfileDPublicPage() {
   const { siteId = '' } = useParams<{ siteId: string }>();
   const [params] = useSearchParams();
-  const stored = useSiteProfileD().profileFor(siteId);
+  const api = useSiteProfileD();
+  const stored = api.profileFor(siteId);
   const asMember = params.get('as') === 'member';
   if (!asMember && !stored.draft.showVisibilitySettings) return <Unavailable />;
   const audience: DAudience = asMember ? 'member' : 'public';
@@ -136,7 +137,7 @@ export function SiteProfileDPublicPage() {
     <main className="h-screen overflow-y-auto bg-neutral-50">
       <style>{PRINT}</style>
       <div className="pt-6">
-        <ProfileBody profile={stored.draft} audience={audience} />
+        <ProfileBody profile={stored.draft} audience={audience} edition={api.edition} />
       </div>
     </main>
   );

@@ -47,6 +47,7 @@ import { profileField } from '../site-configuration/site-profile/profileUi';
 import { overviewRichClass, sanitizeOverviewHtml } from '../site-configuration/site-profile/overviewHtml';
 import { LeoWriter } from './LeoAssist';
 import { LeoNudge } from './LeoNudges';
+import { sectionLabel, type SiteProfileEdition } from '../../data/siteProfileEdition';
 import { EmptySection, LeoPendingStrip, SECTION_HINT } from './LeoReview';
 import { SystemSourceStrip } from './SystemSourceStrip';
 import { LocationsBlock } from './LocationsMap';
@@ -79,6 +80,7 @@ const ACHIEVEMENT_ICON: Record<DAchievementGroup, ReactNode> = {
 export type RemoveTarget = { kind: 'section'; id: DSection; label: string } | { kind: 'custom'; id: string; label: string };
 
 export function SiteProfileDSections({
+  edition = 'current',
   profile,
   sections,
   customCards = [],
@@ -89,6 +91,7 @@ export function SiteProfileDSections({
   animatePins = false,
   nudges = false,
 }: {
+  edition?: SiteProfileEdition;
   profile: SiteProfileD;
   sections: DSection[];
   customCards?: DCustomCard[];
@@ -116,15 +119,16 @@ export function SiteProfileDSections({
           <SectionCard
             key={id}
             id={id}
+            label={sectionLabel(id, edition, D_SECTION_LABEL[id])}
             onEdit={editing ? () => onEdit(id) : undefined}
-            onRemove={editing && onRemove ? () => onRemove({ kind: 'section', id, label: D_SECTION_LABEL[id] }) : undefined}
+            onRemove={editing && onRemove ? () => onRemove({ kind: 'section', id, label: sectionLabel(id, edition, D_SECTION_LABEL[id]) }) : undefined}
             removable={!D_REQUIRED.includes(id)}
             nudge={strip}
           >
             {empty ? (
-              <EmptySection section={id} onAdd={() => onEdit(id)} />
+              <EmptySection section={id} hint={edition === 'next' ? NEXT_EMPTY_HINT[id] : undefined} onAdd={() => onEdit(id)} />
             ) : (
-              <SectionBody id={id} profile={profile} editing={editing} onEdit={() => onEdit(id)} animatePins={animatePins} />
+              <SectionBody id={id} profile={profile} editing={editing} onEdit={() => onEdit(id)} animatePins={animatePins} edition={edition} />
             )}
           </SectionCard>
         );
@@ -179,20 +183,20 @@ function EditCardButton({ label, onClick }: { label: string; onClick: () => void
   );
 }
 
-function SectionCard({ id, onEdit, onRemove, removable, nudge, children }: { id: DSection; onEdit?: () => void; onRemove?: () => void; removable: boolean; nudge?: ReactNode; children: ReactNode }) {
+function SectionCard({ id, label, onEdit, onRemove, removable, nudge, children }: { id: DSection; label: string; onEdit?: () => void; onRemove?: () => void; removable: boolean; nudge?: ReactNode; children: ReactNode }) {
   return (
     <section id={`d-section-${id}`} aria-labelledby={`d-title-${id}`} className="scroll-mt-80 overflow-hidden rounded-[24px] border border-[#c6c6ca] bg-white pt-3">
       <div className="flex min-h-11 items-center justify-between gap-4 px-6">
         <div className="flex min-w-0 items-center gap-4 text-[#3f3f46]">
           {ICON[id]}
           <h2 id={`d-title-${id}`} className="text-[16px] font-bold leading-6 text-black">
-            {D_SECTION_LABEL[id]}
+            {label}
           </h2>
         </div>
         {onEdit ? (
           <div className="flex shrink-0 items-center gap-1">
-            {onRemove ? <RemoveCardButton label={D_SECTION_LABEL[id]} disabled={!removable} onClick={onRemove} /> : null}
-            <EditCardButton label={D_SECTION_LABEL[id]} onClick={onEdit} />
+            {onRemove ? <RemoveCardButton label={label} disabled={!removable} onClick={onRemove} /> : null}
+            <EditCardButton label={label} onClick={onEdit} />
           </div>
         ) : null}
       </div>
@@ -202,12 +206,12 @@ function SectionCard({ id, onEdit, onRemove, removable, nudge, children }: { id:
   );
 }
 
-function SectionBody({ id, profile, editing, onEdit, animatePins }: { id: DSection; profile: SiteProfileD; editing: boolean; onEdit: () => void; animatePins: boolean }) {
+function SectionBody({ id, profile, editing, onEdit, animatePins, edition }: { id: DSection; profile: SiteProfileD; editing: boolean; onEdit: () => void; animatePins: boolean; edition: SiteProfileEdition }) {
   if (id === 'about') return <AboutBody profile={profile} />;
   if (id === 'population') return <PopulationBody profile={profile} />;
   if (id === 'locations') return <LocationsBlock animatePins={animatePins} filters={!editing} />;
-  if (id === 'capabilities') return <CapabilitiesBody profile={profile} />;
-  if (id === 'placement') return <PlacementBody profile={profile} />;
+  if (id === 'capabilities') return <CapabilitiesBody profile={profile} edition={edition} />;
+  if (id === 'placement') return <PlacementBody profile={profile} edition={edition} />;
   if (id === 'staff') return <StaffBlock profile={profile} editing={editing} />;
   if (id === 'opportunities') return <OpportunitiesBlock items={profile.opportunities} />;
   if (id === 'achievements') return <AchievementsBody profile={profile} editing={editing} onEdit={onEdit} />;
@@ -252,8 +256,16 @@ function AboutBody({ profile }: { profile: SiteProfileD }) {
 }
 
 function PopulationBody({ profile }: { profile: SiteProfileD }) {
+  const summary = profile.population.summary.trim();
   const points = profile.population.points.filter((point) => point.trim());
-  if (!profile.population.summary.trim() && !points.length) {
+  if (summary.includes('<')) {
+    return overviewText(summary) ? (
+      <div className={overviewRichClass} dangerouslySetInnerHTML={{ __html: sanitizeOverviewHtml(summary) }} />
+    ) : (
+      <p className="text-[14px] text-[#727279]">No patient population added yet.</p>
+    );
+  }
+  if (!summary && !points.length) {
     return <p className="text-[14px] text-[#727279]">No patient population added yet.</p>;
   }
   return (
@@ -391,6 +403,12 @@ function AboutFactsForm({
   );
 }
 
+const NEXT_EMPTY_HINT: Partial<Record<DSection, string>> = {
+  capabilities: 'Disciplines, specialisation types, programme types, and patient population.',
+  placement: 'Guideline description, plus compliance and onboarding.',
+  achievements: 'Accreditations, awards, and recognitions.',
+};
+
 function ChipGroup({ title, items, icon }: { title: string; items: string[]; icon: ReactNode }) {
   return (
     <div>
@@ -411,13 +429,28 @@ function ChipGroup({ title, items, icon }: { title: string; items: string[]; ico
   );
 }
 
-function CapabilitiesBody({ profile }: { profile: SiteProfileD }) {
+function CapabilitiesBody({ profile, edition }: { profile: SiteProfileD; edition: SiteProfileEdition }) {
   const { specialties, disciplines, placementTypes } = profile.capabilities;
+  if (edition !== 'next') {
+    return (
+      <div className="flex flex-col gap-5">
+        <ChipGroup title="Specialties" items={specialties} icon={<Stethoscope className="size-3.5" strokeWidth={1.5} aria-hidden />} />
+        <ChipGroup title="Disciplines hosted" items={disciplines} icon={<GraduationCap className="size-3.5" strokeWidth={1.5} aria-hidden />} />
+        <ChipGroup title="Placement types" items={placementTypes} icon={<CalendarDays className="size-3.5" strokeWidth={1.5} aria-hidden />} />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-5">
-      <ChipGroup title="Specialties" items={specialties} icon={<Stethoscope className="size-3.5" strokeWidth={1.5} aria-hidden />} />
-      <ChipGroup title="Disciplines hosted" items={disciplines} icon={<GraduationCap className="size-3.5" strokeWidth={1.5} aria-hidden />} />
-      <ChipGroup title="Placement types" items={placementTypes} icon={<CalendarDays className="size-3.5" strokeWidth={1.5} aria-hidden />} />
+      <ChipGroup title="Disciplines" items={disciplines} icon={<GraduationCap className="size-3.5" strokeWidth={1.5} aria-hidden />} />
+      <ChipGroup title="Specialisation Types" items={specialties} icon={<Stethoscope className="size-3.5" strokeWidth={1.5} aria-hidden />} />
+      <ChipGroup title="Programme Types" items={placementTypes} icon={<CalendarDays className="size-3.5" strokeWidth={1.5} aria-hidden />} />
+      <div className="border-t border-[#e4e1e6] pt-5">
+        <h3 className="text-[14px] font-semibold leading-5 text-[#101828]">Patient Population</h3>
+        <div className="mt-2">
+          <PopulationBody profile={profile} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -434,8 +467,26 @@ function ItemRow({ icon, title, children }: { icon: ReactNode; title: string; ch
   );
 }
 
-function PlacementBody({ profile }: { profile: SiteProfileD }) {
+function PlacementBody({ profile, edition }: { profile: SiteProfileD; edition: SiteProfileEdition }) {
   const { onboarding, rotationLength, capacity, scheduling } = profile.placement;
+  if (edition === 'next') {
+    const description = [rotationLength, capacity, scheduling].map((item) => item.trim()).filter(Boolean);
+    const rows = [
+      { title: 'Guideline description', text: description.join(' ') },
+      { title: 'Compliance and onboarding', text: onboarding.trim() },
+    ].filter((row) => row.text);
+    if (!rows.length) return <p className="text-[14px] text-[#727279]">No rotation guidelines yet.</p>;
+    return (
+      <ul className="flex flex-col gap-4">
+        {rows.map((row) => (
+          <li key={row.title}>
+            <p className="text-[14px] font-bold leading-5 text-[#101828]">{row.title}</p>
+            <p className="mt-1 text-[14px] leading-6 text-[#3f3f46]">{row.text}</p>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   const rows = [
     { title: 'Onboarding requirements', text: onboarding, icon: <ShieldCheck className={SUB} aria-hidden /> },
     { title: 'Typical rotation length', text: rotationLength, icon: <CalendarRange className={SUB} aria-hidden /> },

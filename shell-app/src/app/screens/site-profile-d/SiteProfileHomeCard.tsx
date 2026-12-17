@@ -5,7 +5,7 @@ import bedlamLogo from '../../../assets/site-configuration/bedlam-logo.png';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
 import { prototypeSite } from '../../data/prototype/site';
 import { NETWORK_SCHOOL_COUNT, siteProfilePending } from '../../data/prototype/siteProfileD';
-import { selectedEdition, SITE_PROFILE_EDITION_LABEL, siteProfileBase } from '../../data/siteProfileEdition';
+import { selectedEdition, siteProfileBase } from '../../data/siteProfileEdition';
 import { LeoMark, LivePill, ProgressRing, SectionChips, leoBtn } from './ProfileStatus';
 
 /** Home: the site's profile in collapsed form, with a nudge to finish it. Hidden once every section is kept. */
@@ -22,9 +22,43 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
   const inProgress = !reviewing && pending.started && pending.emptyCount > 0;
   const meta = [profile.organisationType, prototypeSite.city, cover.websiteLabel].filter(Boolean).join(' · ');
 
+  if (edition === 'next') {
+    return (
+      <motion.section
+        aria-label="Site Profile"
+        initial={reduce ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="relative ml-4 mt-3 overflow-hidden rounded-2xl border border-[#e4e1e6] bg-white"
+      >
+        <div className="flex items-start gap-3 px-4 py-3">
+          <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-[#e4e1e6] bg-white">
+            <img src={cover.logoImage || bedlamLogo} alt="" className="size-8 object-contain" />
+          </span>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <p className="truncate text-[15px] font-semibold leading-5 text-[#101828]">{cover.name}</p>
+              <LivePill />
+            </div>
+            <p className="truncate text-[12px] font-medium leading-4 text-[#545454]">Site Profile</p>
+            <p className="mt-0.5 truncate text-[12px] leading-4 text-[#727279]">{meta}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate(base)}
+            className="inline-flex h-8 shrink-0 items-center gap-1 self-center rounded-[8px] border border-[#c6c6ca] bg-white px-3 text-[13px] font-semibold text-[#3f51b5] hover:bg-[#f5f6fc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f51b5]"
+          >
+            View/Edit Profile
+            <ArrowRight className="size-3.5" aria-hidden />
+          </button>
+        </div>
+      </motion.section>
+    );
+  }
+
   return (
     <motion.section
-      aria-label={SITE_PROFILE_EDITION_LABEL[edition]}
+      aria-label="Site Profile"
       initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -38,7 +72,7 @@ export function SiteProfileHomeCard({ siteId }: { siteId: string }) {
           </span>
           <div className="min-w-0">
             <p className="truncate text-[15px] font-semibold leading-5 text-[#101828]">{cover.name}</p>
-            <p className="truncate text-[12px] font-semibold leading-4 text-[#3f51b5]">{SITE_PROFILE_EDITION_LABEL[edition]}</p>
+            <p className="truncate text-[12px] font-semibold leading-4 text-[#3f51b5]">Site Profile</p>
             <p className="mt-0.5 truncate text-[12px] leading-4 text-[#727279]">{meta}</p>
             <p className="mt-1.5">
               <LivePill />

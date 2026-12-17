@@ -316,8 +316,8 @@ const quietBtn =
 const leoQuietBtn =
   'inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[color-mix(in_srgb,var(--leo-brand)_32%,white)] bg-[color-mix(in_srgb,var(--leo-brand)_7%,white)] px-3 text-[13px] font-semibold text-leo-brand hover:bg-[color-mix(in_srgb,var(--leo-brand)_12%,white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--leo-cta-focus)]';
 
-/** Body for a built-in section with no content yet. Edit page only. */
-export function EmptySection({ section, onAdd }: { section: DSection; onAdd: () => void }) {
+/** Body for a built-in section with no content yet. Edit page only. The updated profile can pass its own hint. */
+export function EmptySection({ section, hint, onAdd }: { section: DSection; hint?: string; onAdd: () => void }) {
   const review = useLeoReview();
   const records = section === 'opportunities';
   return (
@@ -328,7 +328,7 @@ export function EmptySection({ section, onAdd }: { section: DSection; onAdd: () 
           Not added yet
         </span>
       </div>
-      {SECTION_HINT[section] ? <p className="mt-2.5 text-[13px] leading-5 text-[#545454]">{SECTION_HINT[section]}</p> : null}
+      {(hint ?? SECTION_HINT[section]) ? <p className="mt-2.5 text-[13px] leading-5 text-[#545454]">{hint ?? SECTION_HINT[section]}</p> : null}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {records ? (
           <>

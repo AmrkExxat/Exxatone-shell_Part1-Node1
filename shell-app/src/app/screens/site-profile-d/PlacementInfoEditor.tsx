@@ -16,6 +16,7 @@ const PLACEMENT_FIELDS: { key: keyof DPlacement; label: string }[] = [
 
 export function PlacementInfoEditor({
   open,
+  updated = false,
   placement,
   visibility: savedVisibility,
   showVisibility,
@@ -23,6 +24,7 @@ export function PlacementInfoEditor({
   onSave,
 }: {
   open: boolean;
+  updated?: boolean;
   placement: DPlacement;
   visibility: Visibility;
   showVisibility: boolean;
@@ -31,21 +33,47 @@ export function PlacementInfoEditor({
 }) {
   const [value, setValue] = useState<DPlacement>(placement);
   const [visibility, setVisibility] = useState(savedVisibility);
+  const guideline = updated ? [placement.rotationLength, placement.capacity, placement.scheduling].map((item) => item.trim()).filter(Boolean).join('\n\n') : value.rotationLength;
+  const [description, setDescription] = useState(guideline);
   return (
     <EditorSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Placement information"
-      description="What schools need to know before they request a placement."
-      isDirty={visibility !== savedVisibility || JSON.stringify(value) !== JSON.stringify(placement)}
+      title={updated ? 'Rotation guidelines' : 'Placement information'}
+      description={updated ? 'What a school needs before it sends students, in two notes.' : 'What schools need to know before they request a placement.'}
+      isDirty={visibility !== savedVisibility || JSON.stringify(value) !== JSON.stringify(placement) || (updated && description !== guideline)}
       onSave={() => {
-        onSave(value, visibility);
+        onSave(updated ? { ...value, rotationLength: description, capacity: '', scheduling: '' } : value, visibility);
         onOpenChange(false);
       }}
     >
-      {showVisibility ? <VisibilitySelector name="Placement information" value={visibility} onChange={setVisibility} /> : null}
+      {showVisibility ? <VisibilitySelector name={updated ? 'Rotation guidelines' : 'Placement information'} value={visibility} onChange={setVisibility} /> : null}
       <div className={`${drawerSection} flex flex-col gap-3 ${showVisibility ? 'mt-3' : ''}`}>
-        {PLACEMENT_FIELDS.map((field) => (
+        {updated ? (
+          <>
+            <label className="block text-[13px] font-semibold text-[#212121]">
+              Guideline description
+              <textarea
+                rows={4}
+                value={description}
+                placeholder="Enter typical rotation length, student capacity per term, scheduling, and other rotation guidelines"
+                onChange={(event) => setDescription(event.target.value)}
+                className="mt-1 w-full rounded-md border border-[#e5e7eb] bg-white px-3 py-2 text-[14px] font-normal leading-5 text-[#212121] outline-none placeholder:text-[#8c8c92] focus:border-[#3f51b5]"
+              />
+            </label>
+            <label className="block text-[13px] font-semibold text-[#212121]">
+              Compliance and onboarding
+              <textarea
+                rows={4}
+                value={value.onboarding}
+                placeholder="Enter onboarding requirement guidelines"
+                onChange={(event) => setValue((current) => ({ ...current, onboarding: event.target.value }))}
+                className="mt-1 w-full rounded-md border border-[#e5e7eb] bg-white px-3 py-2 text-[14px] font-normal leading-5 text-[#212121] outline-none placeholder:text-[#8c8c92] focus:border-[#3f51b5]"
+              />
+            </label>
+          </>
+        ) : (
+          PLACEMENT_FIELDS.map((field) => (
           <label key={field.key} className="block text-[13px] font-semibold text-[#212121]">
             {field.label}
             <textarea
@@ -55,7 +83,8 @@ export function PlacementInfoEditor({
               className="mt-1 w-full rounded-md border border-[#e5e7eb] bg-white px-3 py-2 text-[14px] font-normal leading-5 text-[#212121] outline-none focus:border-[#3f51b5]"
             />
           </label>
-        ))}
+          ))
+        )}
       </div>
     </EditorSheet>
   );
@@ -63,6 +92,7 @@ export function PlacementInfoEditor({
 
 export function AchievementsEditor({
   open,
+  updated = false,
   items,
   visibility: savedVisibility,
   showVisibility,
@@ -70,6 +100,7 @@ export function AchievementsEditor({
   onSave,
 }: {
   open: boolean;
+  updated?: boolean;
   items: DAchievement[];
   visibility: Visibility;
   showVisibility: boolean;
@@ -98,12 +129,12 @@ export function AchievementsEditor({
     <EditorSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Achievements and honours"
+      title={updated ? 'Achievements and Recognitions' : 'Achievements and honours'}
       description="Accreditations, awards, and publications. Each item is a title, source, and year."
       isDirty={visibility !== savedVisibility || JSON.stringify(filled) !== JSON.stringify(items)}
       onSave={save}
     >
-      {showVisibility ? <VisibilitySelector name="Achievements and honours" value={visibility} onChange={setVisibility} /> : null}
+      {showVisibility ? <VisibilitySelector name={updated ? 'Achievements and Recognitions' : 'Achievements and honours'} value={visibility} onChange={setVisibility} /> : null}
       <div className={`flex flex-col gap-3 ${showVisibility ? 'mt-3' : ''}`}>
         {rows.map((row, index) => (
           <div key={row.id} className={drawerSection}>

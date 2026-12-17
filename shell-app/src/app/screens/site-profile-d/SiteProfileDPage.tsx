@@ -13,7 +13,7 @@ import {
 } from '../../components/ui/alert-dialog';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '../../components/ui/breadcrumb';
 import { useSiteProfileD } from '../../data/SiteProfileDContext';
-import { publicProfilePath, SITE_PROFILE_EDITION_LABEL, siteProfileBase } from '../../data/siteProfileEdition';
+import { presentProfileCards, publicProfilePath, SITE_PROFILE_EDITION_LABEL, siteProfileBase } from '../../data/siteProfileEdition';
 import { overviewText } from '../../data/prototype/siteProfile';
 import {
   clampCardLimit,
@@ -75,7 +75,8 @@ export function SiteProfileDPage() {
   const [pendingRemove, setPendingRemove] = useState<RemoveTarget | null>(null);
   const shareAudience = profile.showVisibilitySettings ? 'public' : 'member';
   const summary = previewSummary(profile, shareAudience);
-  const cards = listedCards(profile, 'edit');
+  const updated = edition === 'next';
+  const cards = presentProfileCards(listedCards(profile, 'edit'), edition);
   const builtInIds = cards.filter((card) => card.builtIn).map((card) => card.id as DSection);
   const customShown = cards
     .filter((card) => !card.builtIn)
@@ -141,7 +142,7 @@ export function SiteProfileDPage() {
   }
 
   const pending = siteProfilePending(profile);
-  if (fromConfig && !stayOnEditor && pending && !pending.started) {
+  if (fromConfig && !stayOnEditor && !updated && pending && !pending.started) {
     return <Navigate to={`${profileBase}/leo?leo=1&from=config`} replace />;
   }
 
@@ -200,9 +201,10 @@ export function SiteProfileDPage() {
           <div id="d-cover" className="sticky z-20 bg-neutral-50 pb-1 [overflow-anchor:none]" style={{ top: barHeight }}>
             <SiteProfileDHeader profile={profile} tabs={cards} active={active} editing compact={compactCover} onTab={go} onEditCover={() => setEditor('cover')} />
           </div>
-          <LeoReviewBanner profile={profile} onOpenAddSection={openAddSection} />
+          {updated ? null : <LeoReviewBanner profile={profile} onOpenAddSection={openAddSection} />}
           {cards.length ? (
             <SiteProfileDSections
+              edition={edition}
               profile={profile}
               sections={builtInIds}
               customCards={customShown}
@@ -258,6 +260,7 @@ export function SiteProfileDPage() {
         </div>
         <div className="flex w-full shrink-0 xl:w-[387px]">
           <SiteProfileDRail
+            edition={edition}
             profile={profile}
             stickyTop={barHeight}
             checklistOpen={checklistOpen}
@@ -321,12 +324,20 @@ export function SiteProfileDPage() {
       {editor === 'capabilities' ? (
         <CapabilitiesEditor
           open
+          updated={updated}
+          profile={profile}
           capabilities={profile.capabilities}
+          population={profile.population}
           visibility={profile.visibility.capabilities}
           showVisibility={false}
           onOpenChange={close}
-          onSave={(capabilities, visibility) =>
-            api.update(siteId, (current) => ({ ...keepSection(current, 'capabilities'), capabilities, visibility: { ...current.visibility, capabilities: visibility } }))
+          onSave={(capabilities, visibility, population) =>
+            api.update(siteId, (current) => ({
+              ...keepSection(current, 'capabilities'),
+              capabilities,
+              population: population ?? current.population,
+              visibility: { ...current.visibility, capabilities: visibility },
+            }))
           }
         />
       ) : null}
@@ -344,6 +355,7 @@ export function SiteProfileDPage() {
       {editor === 'placement' ? (
         <PlacementInfoEditor
           open
+          updated={updated}
           placement={profile.placement}
           visibility={profile.visibility.placement}
           showVisibility={false}
@@ -356,6 +368,7 @@ export function SiteProfileDPage() {
       {editor === 'achievements' ? (
         <AchievementsEditor
           open
+          updated={updated}
           items={profile.achievements}
           visibility={profile.visibility.achievements}
           showVisibility={false}

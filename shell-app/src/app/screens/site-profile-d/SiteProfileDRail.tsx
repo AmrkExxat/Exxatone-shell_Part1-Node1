@@ -1,5 +1,6 @@
 import { Check, ChevronDown, ChevronUp, Circle, CircleUser, Eye, Globe, SlidersHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { sectionLabel, type SiteProfileEdition } from '../../data/siteProfileEdition';
 import { LeoMark } from './ProfileStatus';
 import { Switch } from '../../components/ui/switch';
 import {
@@ -16,6 +17,7 @@ import {
 const SWITCH = 'data-[state=checked]:bg-[#11ac78] data-[state=unchecked]:bg-[#e4e4e7]';
 
 export function SiteProfileDRail({
+  edition = 'current',
   profile,
   stickyTop,
   checklistOpen,
@@ -25,6 +27,7 @@ export function SiteProfileDRail({
   onShowVisibility,
   onFlag,
 }: {
+  edition?: SiteProfileEdition;
   profile: SiteProfileD;
   stickyTop: number;
   checklistOpen: boolean;
@@ -35,8 +38,10 @@ export function SiteProfileDRail({
   onFlag: (section: DSection, on: boolean) => void;
 }) {
   const percent = completionPercent(profile);
-  const rows = completionRows(profile);
-  const optional = activeSections(profile).filter((id) => !D_LOCKED.includes(id));
+  const rows = completionRows(profile)
+    .filter((row) => edition !== 'next' || row.id !== 'population')
+    .map((row) => ({ ...row, label: sectionLabel(row.id, edition, row.label) }));
+  const optional = activeSections(profile).filter((id) => !D_LOCKED.includes(id) && (edition !== 'next' || id !== 'population'));
   return (
     <aside className="flex h-full w-full flex-col gap-4" aria-label="Profile settings">
       <section className="rounded-3xl border border-[#cecece] bg-white p-5">
@@ -107,12 +112,12 @@ export function SiteProfileDRail({
                 const ready = sectionDone(profile, id);
                 return (
                   <div key={id} className="flex items-center justify-between gap-3 border-t border-[#c6c6ca] bg-white px-3 py-3">
-                    <span className={`text-[14px] font-medium ${ready ? 'text-[#101828]' : 'text-[#5f6368]'}`}>{D_SECTION_LABEL[id]}</span>
+                    <span className={`text-[14px] font-medium ${ready ? 'text-[#101828]' : 'text-[#5f6368]'}`}>{sectionLabel(id, edition, D_SECTION_LABEL[id])}</span>
                     <Switch
                       checked={ready && profile.flags[id]}
                       disabled={!ready}
                       onCheckedChange={(on) => onFlag(id, on)}
-                      aria-label={ready ? D_SECTION_LABEL[id] : `${D_SECTION_LABEL[id]}, unavailable until this section is added`}
+                      aria-label={ready ? sectionLabel(id, edition, D_SECTION_LABEL[id]) : `${sectionLabel(id, edition, D_SECTION_LABEL[id])}, unavailable until this section is added`}
                       className={ready ? SWITCH : 'cursor-not-allowed disabled:opacity-100 data-[state=unchecked]:bg-[#d4d4d8]'}
                     />
                   </div>
